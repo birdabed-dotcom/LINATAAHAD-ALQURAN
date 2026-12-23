@@ -971,7 +971,7 @@ $('qzClose').onclick=()=>$('quiz').classList.remove('open');
 
 
 // ---- التسميع: recite from memory, the words appear as they are heard
-const TS={ws:[],p:0,rec:null,on:false,mr:null,chunks:[]};
+const TS={ws:[],p:0,rec:null,on:false,mr:null,chunks:[],seen:{}};
 const tsNorm=w=>strip(clean(w)).replace(/[ۥۦ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ؤ/g,'و').replace(/[ئىے]/g,'ي').replace(/ة/g,'ه').replace(/ء/g,'').replace(/^ال/,'').replace(/^(و|ف|ب|ل)ال/,'$1');
 function tsBuild(){const ay=curAyat();TS.ws=[];
   $('tsHead').textContent=spanName(ay)+' · '+ay.length+' آية';
@@ -996,9 +996,9 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast('التسميع الصوتي يعمل في متصفح Chrome، افتح الصفحة فيه');return}
-  const r=new SR();r.lang='ar-SA';r.continuous=true;r.interimResults=true;TS.rec=r;TS.on=true;TS.done=0;
-  r.onresult=e=>{let fin='',tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=' '+t;else tmp+=' '+t}
-    $('tsHeard').textContent=tmp.trim().split(/\s+/).slice(-4).join(' ');fin.trim().split(/\s+/).forEach(tsHear)};
+  const r=new SR();r.lang='ar-SA';r.continuous=true;r.interimResults=true;TS.rec=r;TS.on=true;TS.done=0;TS.seen={};
+  r.onresult=e=>{let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript.trim();const ws=t?t.split(/\s+/):[];const seen=TS.seen[i]||0;ws.slice(seen).forEach(tsHear);TS.seen[i]=ws.length;if(e.results[i].isFinal)delete TS.seen[i];else tmp=t}
+    $('tsHeard').textContent=tmp.split(/\s+/).slice(-4).join(' ')};
   r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){toast('المتصفح لم يسمح بالميكروفون في هذه الصفحة، استعمل نسخة GitHub');tsStop()}};
   r.onend=()=>{if(TS.on)try{r.start()}catch(_){}};
   try{r.start()}catch(_){}
