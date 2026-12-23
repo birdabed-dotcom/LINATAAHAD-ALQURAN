@@ -1053,8 +1053,12 @@ function tsBest(alts,p){let b=null;const L=TS.ws.length;
   return b}
 const tsElAt=x=>$('tsText').querySelector(`[data-x="${x}"]`);
 // a state given by a phrase may be corrected by the same phrase; a word read right in an earlier phrase stays right
-function tsPut(x,st,g,h){const w=TS.ws[x];if(!w||w.st==='seen')return;if(w.pz){if(st!=='ok'||Date.now()-w.pz>(w.md?2500:1200))return;w.pz=0}if(st!=='ok'){if(w.st==='ok'&&!(g&&w.g===g))return;if(w.st==='bad'&&st==='un'&&w.g!==g)return}
-  w.g=g;if(st==='ok')w.hr='';else if(h)w.hr=TS.raw[h]||h;if(w.st===st)return;w.st=st;
+function tsPut(x,st,g,h){const w=TS.ws[x];if(!w||w.st==='seen')return;let fix=false;if(w.pz){if(st!=='ok'||Date.now()-w.pz>(w.md?2500:1200))return;w.pz=0;fix=true}
+  // was the red a slip of the recogniser, now rewritten in the same phrase, or a real error read again rightly?
+  if(w.st==='bad'&&g&&w.g===g&&!fix)fix=w.hk?!(TS.H||[]).includes(w.hk):Date.now()-w.at<2000;if(st!=='ok'){if(w.st==='ok'&&!(g&&w.g===g))return;if(w.st==='bad'&&st==='un'&&w.g!==g)return}
+  w.g=g;if(st==='ok')w.hr='';else if(h)w.hr=TS.raw[h]||h;if(st==='bad')w.hk=h||'';if(w.st===st)return;w.st=st;
+  // red words join the review list at once and stay there even when read again rightly; only a slip of the recogniser is taken back
+  const sk=`${w.s}:${w.a}:${w.i}`;if(st==='bad'){if(!saved.has(sk)){saved.set(sk,'m');w.au=1;persist();count()}w.at=Date.now()}else if(w.au&&fix){w.au=0;if(saved.has(sk)){saved.delete(sk);persist();count()}}
   const e=tsElAt(x);if(e){e.classList.remove('h','ok','un','bad');e.classList.add(st)}
   const m=document.querySelector(`#t .w[data-w="${w.s}:${w.a}:${w.i}"]`);if(m){m.classList.remove('tk-h','tk-ok','tk-un','tk-bad');m.classList.add('tk-'+st)}
   if(st==='bad'&&h&&w.told!==w.hr){w.told=w.hr;toast(`سُمعت «${w.hr}»، راجع الكلمة الحمراء`)}}
@@ -1076,7 +1080,7 @@ setInterval(()=>{if(!TS.on||!TS.got||TS.pz>=5||document.hidden||TS.p>=TS.ws.leng
   TS.pz++;TS.heard=Date.now();tsPut(x,'bad','pz');w.pz=Date.now();TS.p=x+1;tsMark()},250);
 function tsPhrase(seg,alts0,final,late){clearTimeout(TS.jt);TS.pend=null;if(!late){TS.heard=Date.now();TS.pz=0;seg.last=alts0;seg.fin=final;if(seg.n0==null)seg.n0=seg.carry?tsTokens(seg.carry,seg.base).length:0}let alts=alts0;if(seg.carry)alts=alts.map(x=>seg.carry+' '+x);const r=tsBest(alts,seg.base);if(!r)return;
   // words not placed yet are kept and joined to the next phrase, so short phrases add up
-  TS.rest=r.H.slice(r.R.length?r.R[r.R.length-1].i:0).slice(-9).join(' ');const T=alts.slice(1).map(x=>tsTokens(x,seg.base));if(!r.R.length){tsTail(seg,r,null,T,late);return}const R=r.R,p=TS.p,last=R[R.length-1];TS.got=1;
+  TS.H=r.H;TS.rest=r.H.slice(r.R.length?r.R[r.R.length-1].i:0).slice(-9).join(' ');const T=alts.slice(1).map(x=>tsTokens(x,seg.base));if(!r.R.length){tsTail(seg,r,null,T,late);return}const R=r.R,p=TS.p,last=R[R.length-1];TS.got=1;
   const whole=last.e+1>=TS.ws.length;
   // words passed before the first match: compared with what was heard just before it
   const f=R[0].e,fi=(R[0].i||1)-1;if(f>seg.base&&f-seg.base<=8)for(let x=seg.base;x<f;x++){const k=fi-(f-x),h=k>=0?r.H[k]:'';tsPut(x,h&&f-seg.base<=3?tsJudge(h,TS.ws[x],T,true):'un',seg,h)}
@@ -1123,7 +1127,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast('التسميع الصوتي يعمل في متصفح Chrome، افتح الصفحة فيه');return}
-  toast('يستمع… (نسخة التسميع 8)');tsVoc();
+  toast('يستمع… (نسخة التسميع 10)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
