@@ -336,11 +336,12 @@ html body #t .sura{background:linear-gradient(180deg,#16418f,#0a2a66 55%,#061c47
 <div id="quiz"><div class="qz-sheet">
   <div class="qz-top"><b id="qzTitle">اختبار الحفظ</b><span id="qzHead"></span><button id="qzClose">إغلاق</button></div>
   <div id="qzSetup">
+    <div class="qz-tabs" id="qzMode"><button data-m="sura">حسب السور</button><button data-m="hizb">حسب الأحزاب</button></div>
     <p class="qz-k">اختر المحور:</p>
     <div class="qz-tabs" id="qzTabs"><button data-t="word" class="on">المتشابهات</button><button data-t="name">أسماء الله الحسنى</button><button data-t="link">الربط</button><button data-t="open">بدايات السور</button><button data-t="head">بدايات الأحزاب والأثمان</button><button data-t="order">الترتيب</button><button data-t="locate">أين ورد</button></div>
     <p class="note" id="qzNote"></p>
     <div class="qz-tabs" id="qzKind"><button data-k="lad">بالمستوى</button><button data-k="free">اختبار حر</button></div><div id="qzLad"></div>
-    <div class="qz-tabs" id="qzMode"><button data-m="sura">حسب السور</button><button data-m="hizb">حسب الأحزاب</button></div><p class="qz-k" id="qzSelHead">اختر السور:</p>
+    <p class="qz-k" id="qzSelHead">اختر السور:</p>
     <div class="qz-sbar"><button id="qzAll">كل السور</button><button id="qzNone">إلغاء التحديد</button><button id="qzCur">السورة الحالية</button></div>
     <div class="qz-slist" id="qzList"></div>
     <p id="qzScope" class="qz-scope"></p>
@@ -689,7 +690,7 @@ function qzFill(){
   const list=$('qzList');
   if(QMODE==='hizb'){
     const items=rangeN(1,60);
-    list.innerHTML=items.map(h=>{const on=HSEL.has(h),[s,a]=HZ[h-1];return `<label class="qz-su${on?' on':''}"><input type="checkbox" data-h="${h}"${on?' checked':''}><span>الحزب ${h} · ${qref(s,a)}</span></label>`}).join('');
+    list.innerHTML=items.map(h=>{const on=HSEL.has(h);return `<label class="qz-su${on?' on':''}"><input type="checkbox" data-h="${h}"${on?' checked':''}><span>الحزب ${h}</span></label>`}).join('');
     list.querySelectorAll('input').forEach(c=>c.onchange=()=>{const h=+c.dataset.h;c.checked?HSEL.add(h):HSEL.delete(h);c.parentNode.classList.toggle('on',c.checked);qzSave()});
   }else{
     // السور من الفاتحة إلى المرسلات واحدة واحدة، ثم سطرا الحزبين 59 و60 دون تقسيم، ولا تظهر أرقام السور
@@ -1284,7 +1285,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast('التسميع الصوتي يعمل في متصفح Chrome، افتح الصفحة فيه');return}
-  toast('يستمع… (نسخة التسميع 67)');tsVoc();
+  toast('يستمع… (نسخة التسميع 68)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
