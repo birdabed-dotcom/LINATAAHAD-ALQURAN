@@ -335,12 +335,12 @@ html body #t .sura{background:linear-gradient(180deg,#16418f,#0a2a66 55%,#061c47
 </div></div>
 <div id="quiz"><div class="qz-sheet">
   <div class="qz-top"><b id="qzTitle">اختبار الحفظ</b><span id="qzHead"></span><button id="qzClose">إغلاق</button></div>
-  <div id="qzSetup">
+  <div id="qzSetup"><div class="qz-tabs" id="qzMode"><button data-m="sura">حسب السور</button><button data-m="hizb">حسب الأحزاب</button></div>
     <p class="qz-k">اختر المحور:</p>
     <div class="qz-tabs" id="qzTabs"><button data-t="word" class="on">المتشابهات</button><button data-t="name">أسماء الله الحسنى</button><button data-t="link">الربط</button><button data-t="open">بدايات السور</button><button data-t="head">بدايات الأحزاب والأثمان</button><button data-t="order">الترتيب</button><button data-t="locate">أين ورد</button></div>
     <p class="note" id="qzNote"></p>
     <div id="qzLad"></div>
-    <div class="qz-tabs" id="qzMode"><button data-m="sura">حسب السور</button><button data-m="hizb">حسب الأحزاب</button></div><p class="qz-k" id="qzSelHead">اختر السور:</p>
+    <p class="qz-k" id="qzSelHead">اختر السور:</p>
     <div class="qz-sbar"><button id="qzAll">كل السور</button><button id="qzNone">إلغاء التحديد</button><button id="qzCur">السورة الحالية</button></div>
     <div class="qz-slist" id="qzList"></div>
     <p id="qzScope" class="qz-scope"></p>
@@ -683,17 +683,18 @@ function quizPool(){
   const out=[];[...SSEL].sort((x,y)=>x-y).forEach(n=>out.push(...rangeAyat(n,1,n,nA(n))));return out}
 function qzFill(){
   $('qzMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===QMODE));
-  $('qzSelHead').textContent=QMODE==='hizb'?'اختر الأحزاب (كل حزب بنقطة):':'اختر السور:';
+  $('qzSelHead').textContent=QMODE==='hizb'?'اختر الأحزاب:':'اختر السور:';
   $('qzCur').textContent=QMODE==='hizb'?'الحزب الحالي':'السورة الحالية';
-  const list=$('qzList');
+  $('qzAll').textContent=QMODE==='hizb'?'كل الأحزاب':'كل السور';
+  const list=$('qzList');list.classList.toggle('hz',QMODE==='hizb');
   if(QMODE==='hizb'){
     const items=rangeN(1,60);
-    list.innerHTML=items.map(h=>{const on=HSEL.has(h),[s,a]=HZ[h-1];return `<label class="qz-su${on?' on':''}"><input type="checkbox" data-h="${h}"${on?' checked':''}><span>الحزب ${h} · ${qref(s,a)}</span></label>`}).join('');
+    list.innerHTML=items.map(h=>{const on=HSEL.has(h);return `<label class="qz-su${on?' on':''}"><input type="checkbox" data-h="${h}"${on?' checked':''}><span>الحزب ${h}</span></label>`}).join('');
     list.querySelectorAll('input').forEach(c=>c.onchange=()=>{const h=+c.dataset.h;c.checked?HSEL.add(h):HSEL.delete(h);c.parentNode.classList.toggle('on',c.checked);qzSave()});
   }else{
     // السور من الفاتحة إلى المرسلات واحدة واحدة، ثم سطرا الحزبين 59 و60 دون تقسيم، ولا تظهر أرقام السور
     const h59=HZ[58][0],h60=HZ[59][0];
-    const items=[...Array(h59-1).keys()].map(i=>({v:[i+1],t:`${i+1}. ${nm(i+1)}`}));
+    const items=[...Array(h59-1).keys()].map(i=>({v:[i+1],t:nm(i+1)}));
     items.push({v:rangeN(h59,h60-1),t:'سور الحزب 59'},{v:rangeN(h60,114),t:'سور الحزب 60'});
     list.innerHTML=items.map((it,k)=>{const on=it.v.every(n=>SSEL.has(n));return `<label class="qz-su${on?' on':''}"><input type="checkbox" data-k="${k}"${on?' checked':''}><span>${it.t}</span></label>`}).join('');
     list.querySelectorAll('input').forEach(c=>c.onchange=()=>{items[+c.dataset.k].v.forEach(n=>c.checked?SSEL.add(n):SSEL.delete(n));c.parentNode.classList.toggle('on',c.checked);qzSave()});
@@ -989,8 +990,8 @@ const lvNow=()=>hiLv(selVal()),lvN=lv=>lv,nq=n=>n+(n<=10?' نقط':' نقطة'),
 const ladPk=t=>{const p=ladOf(t).pk;return p&&p.sc===ladScope()&&p.qs&&p.qs.length===PK?p:null},ladSum=r=>r.filter(x=>x).length;
 const ladBar=r=>`<div class="lad-bar">${[...Array(PK).keys()].map(k=>`<i class="${r[k]==null?'':r[k]?'g':'b'}"></i>`).join('')}</div>`;
 function ladDraw(){const t=QZ.type,l=ladOf(t),p=ladPk(t),r=p?p.res:[],end=r.length>=PK,ok=ladSum(r),lv=lvNow(),v=selVal(),has=v>0;
-  document.querySelectorAll('#qzTabs button').forEach(b=>{b.innerHTML=QTT[b.dataset.t]+`<small>المستوى ${lvNow()}</small>`});
-  $('qzLad').innerHTML=`<div class="lad-t">المستوى ${lvN(lv)}${lv===LMAX?` · الختمات: ${l.kh||0}`:''}</div><div class="lad-n">${lv<LMAX?`يفتح المستوى ${lv+1} عند ${nq(lvNeed(lv+1))}`:'المستوى الأخير: الختمة كاملة'}</div><div class="lad-v${has?' ok':''}"><i style="width:${Math.min(100,v/60*100)}%"></i></div><div class="lad-n"><b class="${has?'ok':''}">${has?'✓ ':''}المجموع المعروض: ${v}</b></div>`+(r.length?ladBar(r)+`<div class="lad-n">${end?`أصبت ${ok} من ${PK}. ${ok>=UP?'اجتزت الباقة':'لم تبلغ '+UP+'، أعد الباقة'}`:`أجبت عن ${r.length} من ${PK}، أصبت منها ${ok}.`}</div>`:'');
+  document.querySelectorAll('#qzTabs button').forEach(b=>{b.textContent=QTT[b.dataset.t]});
+  $('qzLad').innerHTML=`<div class="lad-t">المستوى ${lvN(lv)} · المجموع ${v}${lv===LMAX?` · الختمات ${l.kh||0}`:''}</div><div class="lad-v${has?' ok':''}"><i style="width:${Math.min(100,v/60*100)}%"></i></div>${lv<LMAX?`<div class="lad-n">يفتح المستوى ${lv+1} عند ${nq(lvNeed(lv+1))}</div>`:''}`+(r.length?ladBar(r)+`<div class="lad-n">${end?`أصبت ${ok} من ${PK}. ${ok>=UP?'اجتزت الباقة':'لم تبلغ '+UP+'، أعد الباقة'}`:`أجبت عن ${r.length} من ${PK}، أصبت منها ${ok}.`}</div>`:'');
   $('qzGo').textContent=!has?'اختر أولًا':end?(ok>=UP?'باقة جديدة':'أعد الباقة'):r.length?'تابع الباقة':'ابدأ الاختبار'}
 function quizStart(){
   const t=QZ.type,l=ladOf(t),mk={word:makeQuestions,name:makeNameQuestions,link:makeLinkQuestions,head:makeHeadQuestions,open:makeOpenQuestions,order:makeOrderQuestions,locate:makeLocateQuestions};
@@ -1281,7 +1282,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast('التسميع الصوتي يعمل في متصفح Chrome، افتح الصفحة فيه');return}
-  toast('يستمع… (نسخة التسميع 66)');tsVoc();
+  toast('يستمع… (نسخة التسميع 67)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
@@ -1804,7 +1805,7 @@ addEventListener('resize',later);if(document.fonts){document.fonts.ready.then(la
 
 
 <script>try{localStorage.removeItem('qzPer')}catch(e){}</script>
-<script id="quizTopJs">(function(){var st=document.createElement('style');st.textContent='#quiz .qz-top{display:none!important}#qzSetup .f{position:relative!important}#quiz .bkBtn{position:absolute!important;left:0;top:6px;margin:0 12px!important;display:inline-flex!important}#quiz,#quiz *{font-weight:700!important}#quiz .qz-t,#quiz .qz-t *,#quiz .qz-o,#quiz .qz-o *,#quiz .qz-mi,#quiz .qz-mi *,#quiz .qz-hgap,#quiz .qz-hgap *{font-weight:400!important;font-synthesis:none}#quiz #qzQ.plain .qz-o,#quiz #qzQ.plain .qz-hgap{font:700 17px/1.7 system-ui,sans-serif!important;-webkit-text-stroke:0;font-synthesis:weight!important}#quiz #qzQ.plain .qz-o{display:block!important;text-align:center!important}#quiz #qzQ .qz-o.missed{border-style:dashed!important;border-width:2px!important}#qzTabs{flex-wrap:wrap}#qzTabs button{flex:1 0 22%}#quiz .qz-mp,#quiz .qz-mr,#quiz .qz-t .num{font-weight:700!important}#quiz .qz-k{color:#4a0507!important;-webkit-text-stroke:.35px currentColor}#ph{font-size:14px!important;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}';document.head.appendChild(st);function mv(){var b=document.querySelector('#quiz .bkBtn'),k=document.querySelector('#qzSetup .qz-k');var r=document.getElementById('qzGo');if(b&&r&&r.parentNode)r.parentNode.appendChild(b)}function up(){var r=document.getElementById('qzGo');if(r&&r.parentNode&&r.parentNode.parentNode){var s=document.getElementById('qzSetup');s.insertBefore(r.parentNode,s.firstChild)}}function both(){mv();up()}both();setTimeout(both,800);setTimeout(both,2500)})();</script>
+<script id="quizTopJs">(function(){var st=document.createElement('style');st.textContent='#quiz .qz-top{display:none!important}#qzSetup .f{position:relative!important}#quiz .bkBtn{position:absolute!important;left:0;top:6px;margin:0 12px!important;display:inline-flex!important}#quiz,#quiz *{font-weight:700!important}#quiz .qz-t,#quiz .qz-t *,#quiz .qz-o,#quiz .qz-o *,#quiz .qz-mi,#quiz .qz-mi *,#quiz .qz-hgap,#quiz .qz-hgap *{font-weight:400!important;font-synthesis:none}#quiz #qzQ.plain .qz-o,#quiz #qzQ.plain .qz-hgap{font:700 17px/1.7 system-ui,sans-serif!important;-webkit-text-stroke:0;font-synthesis:weight!important}#quiz #qzQ.plain .qz-o{display:block!important;text-align:center!important}#quiz #qzQ .qz-o.missed{border-style:dashed!important;border-width:2px!important}#qzTabs{flex-wrap:wrap}#qzTabs button{flex:1 0 22%}#quiz .qz-mp,#quiz .qz-mr,#quiz .qz-t .num{font-weight:700!important}#quiz .qz-k{color:#4a0507!important;-webkit-text-stroke:.35px currentColor}#ph{font-size:14px!important;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}';document.head.appendChild(st);function mv(){var b=document.querySelector('#quiz .bkBtn'),k=document.querySelector('#qzSetup .qz-k');var r=document.getElementById('qzGo');if(b&&r&&r.parentNode)r.parentNode.appendChild(b)}function up(){var r=document.getElementById('qzGo');if(r&&r.parentNode&&r.parentNode.parentNode){var s=document.getElementById('qzSetup');var m=document.getElementById('qzMode');if(m.nextSibling!==r.parentNode)s.insertBefore(r.parentNode,m.nextSibling)}}function both(){mv();up()}both();setTimeout(both,800);setTimeout(both,2500)})();</script>
 <style id="noCloseSt">#closeD,#closeP,#srClose,#tsClose,#qzClose,#mtxClose,#viewClose,#lsnX,#ttmOv .th .x,#ttmClose{display:none!important}</style>
 <script id="noCloseJs">(function(){[['tsm','tsClose'],['quiz','qzClose'],['search','srClose'],['drawer','closeD']].forEach(function(p){var o=document.getElementById(p[0]);if(!o)return;o.addEventListener('click',function(e){if(e.target===o){var c=document.getElementById(p[1]);if(c)c.click()}})})})();</script>
 <style id="keyGuideSt">#viewOv .vsh{max-height:88vh;overflow-y:auto}
@@ -2522,5 +2523,11 @@ v.addEventListener('error',function(){if(on)o.classList.add('err')});
 window.addEventListener('popstate',function(){if(on)hide()});
 o.querySelector('button').onclick=close;
 b.onclick=function(){on=true;o.classList.add('on');if(!v.getAttribute('src')||o.classList.contains('err')){o.classList.remove('err');v.src='sharh.mp4?v=65';v.load()}try{history.pushState({vid:1},'')}catch(_){}var p=v.play();if(p&&p.catch)p.catch(function(){})};
-})();</script><script id="swJs">if('serviceWorker' in navigator&&location.hostname!=='')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script></body>
+})();</script><script id="swJs">if('serviceWorker' in navigator&&location.hostname!=='')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script><style id="v67St">html body #quiz #qzMode{margin:0 0 6px}html body #quiz #qzMode button{padding:7px 4px;font-size:15px}
+html body #quiz #qzSetup .f{margin:0 0 4px}html body #quiz #qzSetup .qz-k{margin:4px 0 3px;line-height:1.4}
+html body #quiz #qzTabs{gap:4px;margin:3px 0 5px}html body #quiz #qzTabs button{padding:3px 2px;min-height:0;font-size:12.5px;line-height:1.3;border-radius:8px}html body #quiz #qzTabs button.on::before{content:none}
+html body #quiz #qzNote{margin:0 0 5px!important;padding:4px 10px!important;font-size:13px!important;line-height:1.5!important}
+html body #quiz #qzLad{margin:0 0 5px;padding:4px 10px}html body #quiz #qzLad .lad-t{font-size:15px;line-height:1.4}html body #quiz #qzLad .lad-n{font-size:12.5px;line-height:1.45}html body #quiz #qzLad .lad-v{height:7px;margin:3px 0}html body #quiz #qzLad .lad-bar{margin:3px 0}
+html body #quiz .qz-sbar{margin:3px 0 4px}html body #quiz .qz-sbar button{padding:4px;min-height:0}
+html body #quiz .qz-slist{max-height:none;gap:1px 2px;padding:3px}html body #quiz .qz-slist.hz{grid-template-columns:repeat(3,1fr)}html body #quiz .qz-su{padding:3px 6px;line-height:1.4}html body #quiz .qz-scope{margin:5px 0;line-height:1.4}</style></body>
 </html>
