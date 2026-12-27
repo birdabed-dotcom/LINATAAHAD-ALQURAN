@@ -369,7 +369,7 @@ function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let Q,BASM,HZ,TH=[];
 let saved=new Map(load(KEY,[]).map(([k,v])=>[k,'m']));
-let S=Object.assign({qf:'rasmi',fit:false,fs:23,mode:'new',kind:'hizb',n:0,a1:1,a2:7,ratio:'0.5',target:5},load(PREF,{}));S.kind='hizb';S.n=0;if(!S.qfR){S.qf='rasmi';S.qfR=1;try{localStorage.setItem(PREF,JSON.stringify(S))}catch(e){}}if(!localStorage.getItem('fsV4')){S.fs=23;try{localStorage.setItem('fsV4','1');localStorage.setItem(PREF,JSON.stringify(S))}catch(e){}}
+let S=Object.assign({qf:'rasmi',fit:false,fs:23,mode:'new',kind:'hizb',n:0,a1:1,a2:7,ratio:'0.5',target:5},load(PREF,{}));S.kind='hizb';S.n=0;if(!S.qfR){S.qf='rasmi';S.qfR=1;try{localStorage.setItem(PREF,JSON.stringify(S))}catch(e){}}if(!load('fsV4',0)){S.fs=23;try{localStorage.setItem('fsV4','1');localStorage.setItem(PREF,JSON.stringify(S))}catch(e){}}
 let PROG=load(NEWK,{});
 // v2 inserted a 30% stage after «قراءة»: shift stages saved by the earlier version
 if(!load('warsh-merged-st2',false)){Object.values(PROG).forEach(p=>{if(p.st>=1)p.st++});store(NEWK,PROG);store('warsh-merged-st2',true)}
@@ -684,7 +684,7 @@ const QSK='warsh-quiz-suras',HSK='warsh-quiz-hizb',QMK='warsh-quiz-mode';
 let QFREE=load('warsh-quiz-free',false),QMODE=load(QMK,'sura'),SSEL=new Set(load(QSK,[])),HSEL=new Set(load(HSK,[])),QSEL=SSEL,QALL=false;
 const rangeN=(a,b)=>[...Array(b-a+1).keys()].map(i=>a+i);
 function applyMode(){if(QMODE==='hizb'){QSEL=new Set();[...HSEL].forEach(h=>hizbAyat(h).forEach(([s])=>QSEL.add(s)))}else QSEL=SSEL}
-applyMode();
+// لا تُستدعى applyMode هنا: حدود الأحزاب لا تُعرف إلا بعد تحميل المصحف (تُستدعى بعد buildThumns)
 function quizPool(){
   if(QALL)return rangeAyat(1,1,114,nA(114));
   if(QMODE==='hizb'){const seen=new Set(),out=[];[...HSEL].sort((x,y)=>x-y).forEach(h=>hizbAyat(h).forEach(([s,a])=>{const k=s+':'+a;if(!seen.has(k)){seen.add(k);out.push([s,a])}}));return out}
@@ -1292,7 +1292,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.got=0;TS.pz=0;if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 80)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 81)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
@@ -1761,10 +1761,15 @@ function mtxRender(){const L=$('mtxBody');
 // نهايات الكلمات التي تلامس فيها علامة الوقف حركة آخر الكلمة: ترفع العلامة فيها بقدر ما تنفصل عنها (جزء من خمسين من حجم الخط)
 const WKS={"ـنُ":7,"ةٌ":18,"وَةٌ":8,"رَةٌ":8,"دَةٌ":8,"مٌ":3,"اْ":19,"اً":18,"آءُ":12,"ـﺂءُ":12,"ا":7,"لًا":12,"ذَا":8,"لٗا":4,"لٚا":11,"رۭا":8,"رَا":8,"هُ„":3,"قٌ":1,"لَّهِ":15,"ةُ":14,"رَةُ":4,"لُ":15,"سُلُ":14,"ـلُ":21,"خَلُ":14,"ةً":14,"رَةً":4,"وَةً":4,"دَةً":4,"دَّةً":4,"وٰةً":4,"لَّةً":16,"وَّةً":4,"كَ":8,"ـكَ":20,"ككَ":20,"وٌّ":8,"ةَ":8,"وٰةَ":4,"دَةَ":4,"رَةَ":4,"ءَةَ":4,"دَّةَ":4,"ةِ":3,"وٰةِ":4,"لَّةِ":15,"رَةِ":4,"دَةِ":4,"وَّةِ":4,"يٰ":6,"وۭيٰ":12,"رۭيٰ":12,"دۭيٰ":12,"ـيٰ":13,"زۭيٰ":12,"ر٘":3,"لِژَ":20,"هَ":4,"لَّهَ":15,"لِ":3,"ةٍ":4,"آ":17,"اٗ":18,"قُّ":3,"لِى":3,"هُ":8,"لَّهُ":15,"وهُ":4,"اهُ":4,"لْهُ":11,"دَ؛هُ":4,"رْهُ":4,"ءٌ":3,"آءٌ":12,"م٘":6,"دٌ":12,"ن٘":2,"ءً":12,"صٌ":1,"ككٍ":11,"لَ":10,"ولَ":11,"ـلَ":15,"الَ":11,"زَلَ":11,"وْلَ":11,"دَ":2,"دُ":8,"آءٍ":12,"هُ,":3,"ءَ":12,"ضَ":2,"هْ":8,"دِهْ":4,"لٌّ":23,"د٘":15,"آءِ":12,"آَءِ":5,"ةٗ":12,"رَّةٗ":4,"وَّةٗ":4,"غُ":9,"ـكِ":11,"بِّژَ":19,"لٌ":18,"ـلٌ":24,"ولٌ":19,"هٌ":4,"إِچَهٌ":12,"لَّ":18,"اٚ":17,"ناٚ":16,"راٚ":19,"ء٘":12,"رّ؊":8,"آ":17,"وژَ":19,"حَّ":3,"يْژَ":19,"ة٘":21,"دَّة٘":10,"رَة٘":10,"ق٘":5,"كٌ":18,"ـكٌ":27,"رۣكٌ":15,"غَ":3,"دُّ":14,"وٌ":3,"آءٖ":12,"ك٘":30,"لٍ":3,"ـلٍ":11,"رٌّ":3,"عٌ":6,"دَعٌ":12,"كُ":22,"لْكُ":14,"اِچَهٖ":5,"وفٌ":3,"ةٖ":4,"ثْ":1,"لُّ":22,"دْ":8,"ل٘":21,"ـل٘":27,"ح٘":6,"لَٓرۭ":17,"قٌّ":4,"يُّ":3,"ظٌ":3,"نۣ":7,"يٰٓ":14,"رۭيٰٓ":17,"دۭيٰٓ":17,"ـيٰٓ":16,"أۭيٰٓ":17,"زۭيٰٓ":17,"ثۭيٰٓ":15,"دّۭيٰٓ":17,"لّۭيٰٓ":15,"وۭيٰٓ":17,"لٖ":3,"لّ":18,"ل":9,"لﱢّ":13,"عْ":2,"ةٙ":4,"وّٛ":7,"اَّ":17,"فَّ":3,"ز٘":5,"ةٛ":16,"جٌ":3,"لۣ":9,"مّٓ":15,"اَ":10,"كّ؊":11,"حٌ":3,"ج٘":6,"لّٖ":13,"عُ":8,"فِعُ":2,"يٌّ":6,"ةٚ":13,"غٌ":14,"ظٛ":2,"نٌّ":3,"زٌ":3,"وُّ":4,"نُّٓ":6,"آَ":10};
 function wkShift(w){const g=w.match(/[\u0621-\u064a\u0671][^\u0621-\u064a\u0671]*/g)||[],a=g.slice(-2).join(''),b=g.slice(-1)[0]||'';return(a in WKS?WKS[a]:WKS[b]||0)/50}
-Promise.all([fetch('quran.json').then(r=>r.json()),fetch('kw.txt').then(r=>r.text()).then(t=>{const b=Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}).then(t=>{const m=new Map();t.split('\n').forEach(l=>{const i=l.indexOf('\t');if(i>0)m.set(l.slice(0,i),l.slice(i+1))});return m}).catch(()=>null)]).then(([j,kw])=>{
+// ثلاث محاولات، ثم النسخة المحفوظة في الهاتف
+const getF=async(u,f,ms)=>{for(let i=0;i<3;i++){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return await f(r)}catch(e){}finally{clearTimeout(t)}
+  try{const o=await caches.match(u,{ignoreSearch:true});if(o)return await f(o)}catch(e){}
+  await new Promise(k=>setTimeout(k,800))}throw new Error(u)};
+Promise.all([getF('quran.json',r=>r.json(),20000),getF('kw.txt',r=>r.text(),10000).then(t=>{const b=Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}).then(t=>{const m=new Map();t.split('\n').forEach(l=>{const i=l.indexOf('\t');if(i>0)m.set(l.slice(0,i),l.slice(i+1))});return m}).catch(()=>null)]).then(([j,kw])=>{
   S.qf='rasmi';if(S.kind==='half'||S.kind==='rub'){S.n=S.kind==='half'?S.n*4:S.n*2;S.kind='thumn'}if(!S.seen)S.layout='flow';
 
-  Q=j.s;BASM=j.b;SN=j.sn||null;if(SN){const FX={"4": "سُورَةُ ۴لنِّسَاءِ", "7": "سُورَةُ ۴لأَعْرَافِ", "8": "سُورَةُ ۴لأَنفَالِ", "16": "سُورَةُ ۴لنَّحْلِ", "17": "سُورَةُ ۴لإِسْرَآءِ", "21": "سُورَةُ ۴لأَنۢبِيَآءِ", "33": "سُورَةُ ۴لأَحْزَابِ", "46": "سُورَةُ ۴لأَحْقَافِ", "48": "سُورَةُ ۴لْفَتْحِ", "49": "سُورَةُ ۴لْحُجُرَاتِ", "53": "سُورَةُ ۴لنَّجْمِ", "58": "سُورَةُ ۴لْمُجَادلَةِ", "60": "سُورَةُ ۴لْمُمْتَحنَةِ", "66": "سُورَةُ ۴لتَّحْرۣيمِ", "76": "سُورَةُ ۴لإِنسَـٰنِ", "87": "سُورَةُ ۴لأَعْلَي", "89": "سُورَةُ ۴لْفَجْرۣ", "92": "سُورَةُ ۴لّيْلِ", "93": "سُورَةُ ۴لضُّحۭيٰ", "112": "سُورَةُ ۴لإِخْلاَصِ"};SN=SN.map((x,i)=>FX[i+1]||x)}if(kw)KW=kw;buildThumns(j.t);
+  Q=j.s;BASM=j.b;SN=j.sn||null;if(SN){const FX={"4": "سُورَةُ ۴لنِّسَاءِ", "7": "سُورَةُ ۴لأَعْرَافِ", "8": "سُورَةُ ۴لأَنفَالِ", "16": "سُورَةُ ۴لنَّحْلِ", "17": "سُورَةُ ۴لإِسْرَآءِ", "21": "سُورَةُ ۴لأَنۢبِيَآءِ", "33": "سُورَةُ ۴لأَحْزَابِ", "46": "سُورَةُ ۴لأَحْقَافِ", "48": "سُورَةُ ۴لْفَتْحِ", "49": "سُورَةُ ۴لْحُجُرَاتِ", "53": "سُورَةُ ۴لنَّجْمِ", "58": "سُورَةُ ۴لْمُجَادلَةِ", "60": "سُورَةُ ۴لْمُمْتَحنَةِ", "66": "سُورَةُ ۴لتَّحْرۣيمِ", "76": "سُورَةُ ۴لإِنسَـٰنِ", "87": "سُورَةُ ۴لأَعْلَي", "89": "سُورَةُ ۴لْفَجْرۣ", "92": "سُورَةُ ۴لّيْلِ", "93": "سُورَةُ ۴لضُّحۭيٰ", "112": "سُورَةُ ۴لإِخْلاَصِ"};SN=SN.map((x,i)=>FX[i+1]||x)}if(kw)KW=kw;buildThumns(j.t);applyMode();
   // carry over the last selection of the previous version if there is one
   if(!load(PREF,null)){const old=load('warsh-prefs',null);if(old&&old.sel){const o=old.sel;
     if(o.kind==='hizb'){S.kind='hizb';S.n=(o.hizb||1)-1}
@@ -1776,7 +1781,7 @@ Promise.all([fetch('quran.json').then(r=>r.json()),fetch('kw.txt').then(r=>r.tex
   if(!(S.n>=0&&S.n<COUNT[S.kind]))S.n=0;
   if(S.kind==='sura'){const n=nA(S.n+1);S.a1=Math.max(1,Math.min(n,S.a1||1));S.a2=Math.max(S.a1,Math.min(n,S.a2||n))}
   render();
-}).catch(()=>{$('t').innerHTML='<div class="loading">تعذّر تحميل نص المصحف. أعد فتح الصفحة.</div>'});
+}).catch(()=>{$('t').innerHTML='<div class="loading">تعذّر تحميل نص المصحف. تأكد من الإنترنت.<br><button onclick="location.reload()" style="margin-top:18px;padding:10px 26px;border:0;border-radius:12px;background:#1e7a3c;color:#fff;font:700 18px sans-serif">إعادة المحاولة</button></div>'});
 </script>
 <style id="numFix">#t .num{display:inline-flex!important;align-items:center;justify-content:center;line-height:1!important;vertical-align:middle!important;position:relative;top:-.28em;margin:0 .18em!important}</style><style id="themeGBB">/* ==== الطابع: ذهبي ثم عنابي ثم أزرق ==== */
 :root{--accent:#0a2a66!important;--gold:#e6b545!important;--goldL:#f8d061!important;--green:#6a080b!important;--green2:#4a0507!important}
