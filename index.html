@@ -254,6 +254,7 @@ main{padding:10px 10px 12px}
 
 /* الحروف في آخر السطر (اليسار في العربية) لا تُقطع عند حد المقرأ */
 #t .ay{padding-left:12px!important}
+
 </style>
 <style id="newFrame">
 html body #crown{height:0!important;margin:0 3px!important;background:none!important;position:relative;z-index:3;line-height:1}
@@ -1291,7 +1292,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast('التسميع الصوتي يعمل في متصفح Chrome، افتح الصفحة فيه');return}
-  toast('يستمع… (نسخة التسميع 72)');tsVoc();
+  toast('يستمع… (نسخة التسميع 73)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
@@ -2520,7 +2521,11 @@ document.addEventListener('click',function(e){if(!(e.target.closest&&e.target.cl
 // إبقاء زر النسبة مضيئا ما دام الإخفاء قائما
 setInterval(function(){var t=document.getElementById('tsm'),v=t&&t.classList.contains('on')&&window.getRev?getRev():0;document.querySelectorAll('#tsBarRev button[data-r]').forEach(function(b){var o=v>0&&Math.abs(+b.dataset.r-v)<.001;if(b.classList.contains('on')!==o)b.classList.toggle('on',o)})},400);
 })();</script><style id="v49St">html body #quiz #qzNote{display:block!important;margin:2px 0 8px!important;padding:8px 12px!important;max-height:30vh;overflow-y:auto;font-size:14px!important;line-height:1.75!important;color:#26407e!important;background:#f3f6fc!important;border:1px solid #c9d5ee!important;border-radius:10px;text-align:right}#quiz #qzNote span{display:block}#quiz #qzNote span+span{margin-top:5px;padding-top:5px;border-top:1px solid #dbe4f4}#quiz #qzNote b{color:#821c18!important}</style><style id="v53St">#viewOv #vidOpen{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:12px 0 0;padding:10px 14px;border:0;border-radius:12px;background:#1f5130;color:#fff;font:700 16px/1.4 system-ui,sans-serif;text-align:right;cursor:pointer}#vidOpen i{flex:none;width:42px;height:42px;border-radius:50%;background:#d3ba6a;display:grid;place-items:center}#vidOpen i:before{content:"";border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #5a0709;margin-left:4px}#vidOpen small{display:block;font-weight:400;font-size:12.5px;color:#dcebdc}
-#vidOv{position:fixed;inset:0;z-index:2147483000;background:#000;display:none;flex-direction:column}#vidOv.on{display:flex}#vidOv video{flex:1;min-height:0;width:100%;background:#000}#vidOv button{align-self:flex-start;margin:10px 12px;padding:8px 22px;border:1px solid #8a5a1a;border-radius:20px;background:#d3ba6a;color:#5a0709;font:700 16px system-ui,sans-serif}#vidOv p{display:none;color:#fff;text-align:center;font:16px/1.8 system-ui,sans-serif;padding:20px;margin:0}#vidOv.err p{display:block}#vidOv.err video{display:none}</style><script id="v53Js">(function(){
+#vidOv{position:fixed;inset:0;z-index:2147483000;background:#000;display:none;flex-direction:column}#vidOv.on{display:flex}#vidOv video{flex:1;min-height:0;width:100%;background:#000}#vidOv button{align-self:flex-start;margin:10px 12px;padding:8px 22px;border:1px solid #8a5a1a;border-radius:20px;background:#d3ba6a;color:#5a0709;font:700 16px system-ui,sans-serif}#vidOv p{display:none;color:#fff;text-align:center;font:16px/1.8 system-ui,sans-serif;padding:20px;margin:0}#vidOv.err p{display:block}#vidOv.err video{display:none}
+/* النجمات السفلية: صفراء كرقم الآية، وما عدا اختبار ومراجعة فباللون الأخضر للسهمين */
+html body .bottom .row>button:not(#quizBtn):not(#tsGo),html body .bottom .row>.dk:not(#quizBtn):not(#tsGo),html body .bottom .row>.cmp:not(#quizBtn):not(#tsGo){background:linear-gradient(180deg,#f8dc76,#d9a52a)!important;color:#2a1f08!important;border:1.5px solid #fff3c2!important;box-shadow:0 0 10px rgba(245,200,80,.55)!important;opacity:1!important}
+html body .bottom .row>#quizBtn,html body .bottom .row>#tsGo,html body #fxBot #fx-go{background:linear-gradient(180deg,#3f8a63,#1e7a3c)!important;color:#fff!important;border:1.5px solid #1e7a3c!important;box-shadow:0 2px 6px rgba(30,122,60,.35)!important;opacity:1!important}
+</style><script id="v53Js">(function(){
 // شريط الشرح: لا ينزل شيء منه قبل الضغط على الزر
 var w=document.getElementById('whyBox');if(!w)return;
 var b=document.createElement('button');b.id='vidOpen';b.type='button';b.innerHTML='<i></i><span>شاهد شرح التطبيق<small>شريط مصوَّر بالصوت، 8 دقائق، نحو 14 م.ب، ويحتاج إلى الإنترنت</small></span>';w.before(b);
