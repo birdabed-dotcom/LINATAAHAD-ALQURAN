@@ -1292,7 +1292,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast('التسميع الصوتي يعمل في متصفح Chrome، افتح الصفحة فيه');return}
-  toast('يستمع… (نسخة التسميع 74)');tsVoc();
+  toast('يستمع… (نسخة التسميع 75)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
@@ -2530,7 +2530,7 @@ setInterval(function(){var t=document.getElementById('tsm'),v=t&&t.classList.con
 </style><script id="v53Js">(function(){
 // شريط الشرح: لا ينزل شيء منه قبل الضغط على الزر
 var w=document.getElementById('whyBox');if(!w)return;
-var b=document.createElement('button');b.id='vidOpen';b.type='button';b.innerHTML='<i></i><span>شاهد شرح التطبيق<small>شريط مصوَّر بالصوت، 8 دقائق، نحو 14 م.ب، ويحتاج إلى الإنترنت</small></span>';w.before(b);
+var b=document.createElement('button');b.id='vidOpen';b.type='button';b.innerHTML='<i></i><span>شاهد شرح التطبيق<small>شريط مصوَّر بالصوت، 8 دقائق، نحو 17 م.ب، ويحتاج إلى الإنترنت</small></span>';w.before(b);
 var o=document.createElement('div');o.id='vidOv';o.dir='rtl';o.innerHTML='<button type="button">رجوع</button><video controls playsinline preload="none"></video><p>تعذّر تشغيل الشريط. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.</p>';document.body.appendChild(o);
 var v=o.querySelector('video'),on=false;
 function hide(){on=false;v.pause();o.classList.remove('on')}
@@ -2538,6 +2538,6 @@ function close(){if(on&&history.state&&history.state.vid)history.back();else hid
 v.addEventListener('error',function(){if(on)o.classList.add('err')});
 window.addEventListener('popstate',function(){if(on)hide()});
 o.querySelector('button').onclick=close;
-b.onclick=function(){on=true;o.classList.add('on');if(!v.getAttribute('src')||o.classList.contains('err')){o.classList.remove('err');v.src='sharh.mp4?v=65';v.load()}try{history.pushState({vid:1},'')}catch(_){}var p=v.play();if(p&&p.catch)p.catch(function(){})};
+b.onclick=function(){on=true;o.classList.add('on');if(!v.getAttribute('src')||o.classList.contains('err')){o.classList.remove('err');v.src='sharh.mp4?v=75';v.load()}try{history.pushState({vid:1},'')}catch(_){}var p=v.play();if(p&&p.catch)p.catch(function(){})};
 })();</script><script id="swJs">if('serviceWorker' in navigator&&location.hostname!=='')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script></body>
 </html>
