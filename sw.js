@@ -10,7 +10,7 @@ self.addEventListener('fetch',e=>{
     const c=await caches.open(C),nav=e.request.mode==='navigate';
     const page=/\/(index\.html)?$/.test(u.pathname),key=nav&&page?'./':e.request;
     const old=await c.match(key,{ignoreSearch:true});
-    const net=fetch(e.request,nav?{cache:'no-cache'}:{}).then(async r=>{if(r.ok&&r.type==='basic')await c.put(key,r.clone());return r});
+    const net=fetch(e.request,nav?{cache:'no-cache'}:{}).then(async r=>{if(r.ok&&r.type==='basic')await c.put(key,r.clone());return !r.ok&&old?old:r});
     if(!old)return net;
     net.catch(()=>{});
     // شبكة بطيئة جدا: نعرض المحفوظ بعد 5 ثوان ويكتمل التحديث في الخلفية

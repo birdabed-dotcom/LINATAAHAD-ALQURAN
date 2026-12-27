@@ -1292,11 +1292,16 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.got=0;TS.pz=0;if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 81)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 82)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
   tsListen();$('tsGo').textContent='⏸ إيقاف';$('tsGo').classList.add('live');$('tsState').textContent='يستمع…'}
+// الآيفون: لكل خطأ رسالته، ومعها رمزه ليُعرف السبب من صورة الشاشة
+const iosMic=e=>(/CriOS|FxiOS|EdgiOS|GSA\/|FBAN|FBAV|Instagram|WhatsApp/.test(navigator.userAgent)?'التسميع الصوتي لا يعمل في هذا المتصفح. افتح الموقع في Safari':
+  e.error==='not-allowed'?'لم يُسمح باستعمال الميكروفون. اسمح به لهذا الموقع في Safari':
+  e.error==='audio-capture'?'الميكروفون مشغول أو غير متاح. أغلق المكالمات وأعد المحاولة':
+  'خدمة التعرف على الصوت غير متاحة في هذا الهاتف. راجع بالضغط على الكلمات')+` (${e.error}${e.message?': '+e.message:''})`;
 // each session is a new object with its own phrases, continuing from the current word
 function tsListen(){clearTimeout(TS.tm);const old=TS.rec;TS.rec=null;if(old)try{old.abort()}catch(_){}
   const r=new SR();r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=4;TS.rec=r;TS.segs=[];TS.last=TS.open=Date.now();
@@ -1305,7 +1310,7 @@ function tsListen(){clearTimeout(TS.tm);const old=TS.rec;TS.rec=null;if(old)try{
     for(let i=0;i<e.results.length;i++){const q=e.results[i],alts=[];for(let k=0;k<q.length;k++)if(q[k].transcript)alts.push(q[k].transcript);if(alts.length)list.push({alts,final:q.isFinal})}
     if(list.length)tsShow(list[list.length-1].alts[0]);tsFeed(list)};
   r.onspeechstart=()=>{TS.last=Date.now()};
-  r.onerror=e=>{if(TS.rec!==r)return;if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){toast(/iPhone|iPad/.test(navigator.userAgent)?'الميكروفون غير متاح. اسمح به لموقع التطبيق في Safari، وفعّل الإملاء (Dictée) من إعدادات لوحة المفاتيح':'الميكروفون غير مسموح به. راجع بالضغط على الكلمات، أو فعّله من إعدادات الموقع');tsStop()}
+  r.onerror=e=>{if(TS.rec!==r)return;if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){toast(/iPhone|iPad/.test(navigator.userAgent)?iosMic(e):'الميكروفون غير مسموح به. راجع بالضغط على الكلمات، أو فعّله من إعدادات الموقع');tsStop()}
     else if(e.error==='network'){TS.fail++;if(TS.fail===3)toast('الاتصال بخدمة التعرّف على الصوت ضعيف')}};
   r.onend=()=>again(TS.fail?Math.min(4000,500*TS.fail):60);
   try{r.start()}catch(_){TS.fail++;again(500)}}
