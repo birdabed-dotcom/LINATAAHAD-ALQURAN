@@ -1292,7 +1292,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.got=0;TS.pz=0;if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 83)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 84)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
@@ -2588,8 +2588,8 @@ html body #main#main{bottom:calc(var(--W)*.1705)!important}
 #fx#fx #fxTop #fx-sura,#fx#fx #fxTop #fx-sura small{color:#1d1a16}#fx#fx #fxTop #fx-sura{--sc:#a7b881}
 #fx#fx #fxTop #fx-waqf,#fx#fx #fxTop #fx-waqf small{color:#fff}#fx#fx #fxTop #fx-waqf{--sc:#b56e36}
 #fx#fx #fxTop #fx-ttm,#fx#fx #fxTop #fx-ttm small{color:#1d1a16}#fx#fx #fxTop #fx-ttm{--sc:#cfbb76}
-/* النجمة المفعلة: حافة بيضاء ولونها ثابت */
-#fx#fx #fxTop button.on{background-color:#fff}#fx#fx #fxTop button.on::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--sc);clip-path:inherit;transform:scale(.86)}
+/* النجوم الاربع بشكل واحد، مفعلة او غير مفعلة */
+#fx#fx#fx #fxTop button.on{background:none}
 }
 </style><script id="v83Js">(function(){var p=document.getElementById('pickOv');if(!p)return;function f(){var b=p.querySelector('.mfr b');p.classList.toggle('hz',!!b&&/الحزب/.test(b.textContent))}
 document.addEventListener('click',function(){setTimeout(f,5);setTimeout(f,130)});setInterval(f,600)})();</script><script id="swJs">if('serviceWorker' in navigator&&location.hostname!=='')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script></body>
