@@ -1167,7 +1167,8 @@ const TOK=.7;
 // how far the heard word is from the right one: alif spelling is free, weak or look-alike letters count half, any other letter counts one
 // the mushaf spelling and the everyday one of the same word (أتىٰهم / أتاهم، اليل / الليل، الملؤا / الملأ، مسئولا)
 function tsForms(t){const v=new Set([t]);v.add(t.replace(/(.)يا(?=.)/g,'$1ا'));const l=t.replace(/^([وفبك]?ال)(?=[يتذ])/,'$1ل');v.add(l);if(/اوا$/.test(t))v.add(t.slice(0,-2));if(t==='يبدوا')v.add('يبدا');if(t==='نبوا')v.add('نبا');if(t==='الملوا')v.add('الملا');if(t==='را')v.add('راي');return[...v]}
-function tsCost(h,e){if(e.q||h===e.t)return 0;const f=e.f||(e.f=tsForms(e.t)),w=TS.raw&&TS.raw[h],g=[h];if(w&&/[ؤئ]/.test(w))g.push(TN(w.replace(/[ؤئ]/g,''),1));let c=9;for(const x of f)for(const y of g)c=Math.min(c,tsDist(y,x));return c}
+function tsCost(h,e){if(e.q||h===e.t)return 0;const m=e.cm||(e.cm=new Map());let c=m.get(h);if(c==null)m.set(h,c=tsCost0(h,e));return c}
+function tsCost0(h,e){const f=e.f||(e.f=tsForms(e.t)),w=TS.raw&&TS.raw[h],g=[h];if(w&&/[ؤئ]/.test(w))g.push(TN(w.replace(/[ؤئ]/g,''),1));let c=9;for(const x of f)for(const y of g)c=Math.min(c,tsDist(y,x));return c}
 function tsDist(h,t){const a=h.replace(/ا/g,''),b=t.replace(/ا/g,''),n=b.length;if(a===b)return 0;
   const d=[0];for(let j=1;j<=n;j++)d[j]=d[j-1]+(TVW[b[j-1]]||1);
   for(let i=1;i<=a.length;i++){let pv=d[0];const x=a[i-1],cx=TVW[x]||1;d[0]+=cx;for(let j=1;j<=n;j++){const y=b[j-1],t=d[j];d[j]=Math.min(t+cx,d[j-1]+(TVW[y]||1),pv+(x===y?0:TCF[x+y]||1));pv=t}}
@@ -1190,7 +1191,8 @@ const TMQ={'الم':'الفلامميم','الر':'الفلامرا','المص':
 function tsPrep(){TS.got=0;TS.pz=0;TS.heard=Date.now();TS.ws.forEach(e=>{e.t=TN(e.w,0);e.md=/[\u0653\u0622\u06e4]/.test(e.w+toK(e.w));e.q=e.a<=2&&e.i<=1?TMQ[e.t]:null})}
 const tsSE=(h,e)=>e.q?Math.max(tsSim(h,e.t),tsSim(h,e.q)):tsSim(h,e.t);
 // opening formulas are not part of the hidden words: they must not be matched with الرحمن الرحيم of the Fatiha
-function tsTokens(text,at){const T=String(text||'').trim().split(/\s+/).map(w=>{const k=TN(w,1);if(k&&!TS.raw[k])TS.raw[k]=w;return k}).filter(Boolean),out=[];
+const TNM=new Map(),TNh=w=>{let k=TNM.get(w);if(k==null){if(TNM.size>20000)TNM.clear();TNM.set(w,k=TN(w,1))}return k};
+function tsTokens(text,at){const T=String(text||'').trim().split(/\s+/).map(w=>{const k=TNh(w);if(k&&!TS.raw[k])TS.raw[k]=w;return k}).filter(Boolean),out=[];
   const near=TS.ws.slice(Math.max(0,at-2),at+T.length+4).some(e=>e.t==='بسم'||e.t==='باسم');
   for(let i=0;i<T.length;i++){
     if(!near&&(T[i]==='بسم'||T[i]==='باسم')){for(const f of ['الله','الرحمان','الرحيم'])if(T[i+1]&&tsSim(T[i+1],f)>=TOK)i++;continue}
@@ -1198,15 +1200,21 @@ function tsTokens(text,at){const T=String(text||'').trim().split(/\s+/).map(w=>{
     out.push(T[i])}
   return out}
 // best alignment of tokens H with words lo..hi, starting near p; returns pairs {e, ok, h}
+// each heard word is compared once with each word of the passage; the results are kept for the whole recitation
+function tsRow(M,h){if(M.ws!==TS.ws){M.ws=TS.ws;M.m=new Map()}let a=M.m.get(h);if(!a){if(M.m.size>8000)M.m.clear();M.m.set(h,a=new Float32Array(TS.ws.length).fill(-1))}return a}
+const TR1={},TR2={};
 function tsAlign(H,p,lo,hi,wide){const n=H.length,m=hi-lo,W=m+1,S=new Float32Array((n+1)*W).fill(-1e9),B=new Int32Array((n+1)*W);
   const E=TS.ws;let best=0,bi=-1;
-  const st=j=>{const e=lo+j,g=e-p;return g<0?-.25-(wide?0:.04*-g):g===0?0:-Math.min(wide?1.5:3,.55*g)};
-  for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const c=i*W+j;let s=st(j)-Math.min(.6,.08*i),b=0;
+  const ST=new Float64Array(m+1);const st0=j=>{const e=lo+j,g=e-p;return g<0?-.25-(wide?0:.04*-g):g===0?0:-Math.min(wide?1.5:3,.55*g)};
+  for(let j=0;j<=m;j++)ST[j]=st0(j);
+  const J=[];for(let i=1;i<=n;i++){const q=[null,tsRow(TR1,H[i-1])];q.h=[0,H[i-1]];for(let k=2;k<=5&&k<=i;k++)q.h[k]=H.slice(i-k,i).join('');q.p=tsRow(TR2,H[i-1]);J[i]=q}
+  const se=(q,k,x)=>{const a=q[k]||(q[k]=tsRow(TR1,q.h[k]));let v=a[x];if(v<0)v=a[x]=tsSE(q.h[k],E[x]);return v};
+  for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const c=i*W+j,Ji=J[i];let s=ST[j]-Math.min(.6,.08*i),b=0;
     const up=(v,k)=>{if(v>s){s=v;b=k}};
     if(i)up(S[c-W]-.35,1);if(j)up(S[c-1]-.6,2);
-    if(i&&j){const e=E[lo+j-1],q=tsSE(H[i-1],e);const w=e.t.length<=2?.6:1;const ok=q>=(e.md?.55:TOK);up(S[c-W-1]+(ok?w*(.5+q/2):-.5),ok?3:4);
-      for(let k=2;k<=(e.q?5:3)&&k<=i;k++){const z=tsSE(H.slice(i-k,i).join(''),e);if(z>=(e.md?.65:.8))up(S[c-W*k-1]+z,8+k)}
-      if(j>1){const z=tsSim(H[i-1],E[lo+j-2].t+e.t);if(z>=.8)up(S[c-W-2]+1.3*z,5)}
+    if(i&&j){const x=lo+j-1,e=E[x],q=se(Ji,1,x);const w=e.t.length<=2?.6:1;const ok=q>=(e.md?.55:TOK);up(S[c-W-1]+(ok?w*(.5+q/2):-.5),ok?3:4);
+      for(let k=2;k<=(e.q?5:3)&&k<=i;k++){const z=se(Ji,k,x);if(z>=(e.md?.65:.8))up(S[c-W*k-1]+z,8+k)}
+      if(j>1){let z=Ji.p[x];if(z<0)z=Ji.p[x]=tsSim(H[i-1],E[x-1].t+e.t);if(z>=.8)up(S[c-W-2]+1.3*z,5)}
     }
     S[c]=s;B[c]=b;if((b===3||b===5||b>8)&&s>best+1e-6){best=s;bi=c}}
   const R=[];if(bi<0)return{score:0,R};
@@ -1220,8 +1228,8 @@ function tsAlign(H,p,lo,hi,wide){const n=H.length,m=hi-lo,W=m+1,S=new Float32Arr
     if(!g||k>=(wide?4:Math.min(3,1+Math.ceil(g/2))))break;
     R.length=t;if(!t)break}
   return{score:best,R}}
-function tsBest(alts,p){let b=null;const L=TS.ws.length;
-  for(const a of alts){const H=tsTokens(a,p);if(!H.length)continue;const r=tsAlign(H,p,Math.max(0,p-12),Math.min(L,p+H.length+12));r.n=H.length;r.H=H;if(!b||r.score>b.score+.01)b=r}
+function tsBest(alts,p){let b=null;const L=TS.ws.length,seen=new Set();
+  for(const a of alts){const H=tsTokens(a,p);if(!H.length)continue;const hk=H.join(' ');if(seen.has(hk))continue;seen.add(hk);const r=tsAlign(H,p,Math.max(0,p-12),Math.min(L,p+H.length+12));r.n=H.length;r.H=H;if(!b||r.score>b.score+.01)b=r}
   // lost: the reciter started or moved elsewhere, so the last words heard are looked for in the whole passage
   if(b&&b.n>=4&&b.R.filter(x=>x.ok).length<2){const c=Math.max(0,b.H.length-9),r=tsAlign(b.H.slice(c),p,0,L,1);if(r.R.filter(x=>x.ok).length>=4){r.R.forEach(x=>{if(x.i)x.i+=c});r.n=b.n;r.H=b.H;b=r}}
   return b}
@@ -1243,7 +1251,7 @@ function tsTail(seg,r,last,T,late){if(!TS.got)return;const n0=seg.n0||0;let k=la
     else{if(h.length<2||e.t.startsWith(h)||h.startsWith(e.t))break;
       let near=false;for(let y=Math.max(0,x-12);y<Math.min(TS.ws.length,x+5);y++)if(y!==x&&tsSim(h,TS.ws[y].t)>=.8){near=true;break}
       if(near)break;
-      if(end&&!late){clearTimeout(TS.jt);TS.pend=seg;TS.jt=setTimeout(()=>tsPhrase(seg,seg.last,seg.fin,true),e.md?1500:500);break}
+      if(end&&!late){clearTimeout(TS.jt);TS.pend=seg;TS.jt=setTimeout(()=>tsPhrase(seg,seg.last,seg.fin,true),e.md?1000:400);break}
       if(v==='bad'){if(++red>2)break;tsPut(x,'bad',seg,h)}
       else{const n=TS.ws[x+1];if(end||!n||tsJudge(r.H[k+1],n,T,true)!=='ok')break;tsPut(x,'un',seg,h)}}
     if(x+1>TS.p){TS.p=x+1;tsMark()}seg.end=Math.max(seg.end||0,x+1)}}
@@ -1270,7 +1278,7 @@ function tsPhrase(seg,alts0,final,late){clearTimeout(TS.jt);TS.pend=null;if(!lat
     const alone=!(R[i-1]&&!R[i-1].ok)&&!(R[i+1]&&!R[i+1].ok);
     const sure=(final||whole)&&!(R[i-1]&&R[i-1].h)&&!(R[i+1]&&R[i+1].h)&&!(alone&&e.t.length<=3);tsPut(q.e,sure?'bad':'un',seg)});
   if(Math.abs(f-seg.base)>12)seg.base=f;
-  const end=last.e+(hold?0:1);seg.end=Math.max(seg.base,end);if(hold&&!late)TS.pend=seg,TS.jt=setTimeout(()=>tsPhrase(seg,alts0,final,true),TS.ws[last.e].md?1500:600);if(end>p){TS.p=end;tsMark()}if(TS.p<TS.ws.length)tsTail(seg,r,last,T,late)}
+  const end=last.e+(hold?0:1);seg.end=Math.max(seg.base,end);if(hold&&!late)TS.pend=seg,TS.jt=setTimeout(()=>tsPhrase(seg,alts0,final,true),TS.ws[last.e].md?1000:400);if(end>p){TS.p=end;tsMark()}if(TS.p<TS.ws.length)tsTail(seg,r,last,T,late)}
 // phrases of one recognition session; Android repeats the phrase from its beginning in each result, so those are merged
 function tsFeed(list){const L=[];list.forEach(x=>{const k=TN(x.alts[0],1);if(!k)return;const l=L[L.length-1];
     if(l&&(k.startsWith(l.k)||(l.k.length>6&&k.length>=l.k.length&&k.startsWith(l.k.slice(0,-3)))))L[L.length-1]={k,alts:x.alts,final:x.final};else L.push({k,alts:x.alts,final:x.final})});
@@ -1301,7 +1309,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.got=0;TS.pz=0;if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 86)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 87)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
