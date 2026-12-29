@@ -655,6 +655,15 @@ $('clear').onclick=()=>{
 
 // ---------------- اختبار الحفظ ----------------
 const QZ={qs:[],i:0,ok:0,bad:[],answered:false};
+// همزة «ءَلاَيَٰتٍ» و«ءَلِادَمَ»: في ملف النص ملتصقة بالكلمة السابقة، وفي المصحف المحمدي بكلمتها. تُنقل المسافة وحدها، ولا يتغير حرف
+const HZF=/([^ \u00a0]+)\u00a0([\u0621\ufe80]\u064e) (ل[^ ]+)/g,hzf=x=>x.replace(HZF,(m,a,h,b)=>a+' '+h+b);
+// مسافات زائدة داخل الكلمة، تُحذف وحدها ولا يتغير حرف (راجعها صاحب التطبيق في المصحف): سورة، آية
+const SPF=[[2,273],[3,158],[11,12],[11,44],[18,48],[21,77],[89,31]];
+function hamzaFix(){for(const [s,a] of SPF){const A=Q[s-1][1],x=A[a-1],n=(Array.isArray(x)?x[0]:x).split(' ').map(w=>{const i=w.indexOf('\u00a0');if(i<1||i===w.length-1)return w;
+    const c=w.replace(/\u00a0/g,'');KW.set(c,toK1(w));return c}).join(' ');if(Array.isArray(x))x[0]=n;else A[a-1]=n}
+  for(const s of Q)s[1].forEach((x,i)=>{const o=Array.isArray(x)?x[0]:x;if(!o.includes('\u00a0'))return;
+  const n=o.replace(HZF,(m,a,h,b)=>{const ka=toK1(a+'\u00a0'+h),kb=toK1(b);if(!KW.has(a))KW.set(a,ka);KW.set(h+b,kb);return a+' '+h+b});
+  if(n!==o){if(Array.isArray(x))x[0]=n;else s[1][i]=n}})}
 let KW=new Map();const toK1=y=>{const v=KW.get(y);if(v!=null)return v;const c=y.replace(WAQF,'');if(c!==y){const v2=KW.get(c);if(v2!=null)return v2+'\u06d6'}return y};const toK=x=>String(x).split(' ').map(toK1).join(' ');
 const strip=w=>toK(w).replace(/[ً-ٰٟۖ-ۭـ\u08f0-\u08f2]/g,'').replace(/[أإآٱ]/g,'ا');
 function words(s,a){return txt(s,a).split(' ')}
@@ -1292,7 +1301,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.got=0;TS.pz=0;if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 84)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 86)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
@@ -1420,7 +1429,7 @@ function midHeads(){const box=$('t');if(!box||!window.MIDH)return;
   const box=$('t');if(!box)return;const MO=new MutationObserver(()=>{MO.disconnect();try{midHeads()}catch(_){}MO.observe(box,{childList:true})});MO.observe(box,{childList:true})})();
 // ---------------- متشابهات المقطع (المرجع: متشابهات السور) — نافذة مستقلة ----------------
 let MTX=null,MTXP=null;
-function mtxLoad(){if(!MTXP)MTXP=fetch('mtx.json').then(r=>r.json()).then(j=>{MTX=j;return j}).catch(()=>{MTX=[];return []});return MTXP}
+function mtxLoad(){if(!MTXP)MTXP=fetch('mtx.json').then(r=>r.text()).then(t=>{const j=JSON.parse(hzf(t));MTX=j;return j}).catch(()=>{MTX=[];return []});return MTXP}
 function mtxRender(){const L=$('mtxBody');
   if(!MTX){L.innerHTML='<p class="mtx-src">جارٍ التحميل…</p>';mtxLoad().then(()=>{try{mtxRender()}catch(_){}});return}
   const set=new Set(curAyat().map(p=>p[0]+':'+p[1])),sus=new Set(curAyat().map(p=>p[0]));
@@ -1774,7 +1783,7 @@ const getF=async(u,f,ms)=>{for(let i=0;i<3;i++){const c=new AbortController(),t=
 Promise.all([getF('quran.json',r=>r.json(),20000),getF('kw.txt',r=>r.text(),10000).then(t=>{const b=Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}).then(t=>{const m=new Map();t.split('\n').forEach(l=>{const i=l.indexOf('\t');if(i>0)m.set(l.slice(0,i),l.slice(i+1))});return m}).catch(()=>null)]).then(([j,kw])=>{
   S.qf='rasmi';if(S.kind==='half'||S.kind==='rub'){S.n=S.kind==='half'?S.n*4:S.n*2;S.kind='thumn'}if(!S.seen)S.layout='flow';
 
-  Q=j.s;BASM=j.b;SN=j.sn||null;if(SN){const FX={"4": "سُورَةُ ۴لنِّسَاءِ", "7": "سُورَةُ ۴لأَعْرَافِ", "8": "سُورَةُ ۴لأَنفَالِ", "16": "سُورَةُ ۴لنَّحْلِ", "17": "سُورَةُ ۴لإِسْرَآءِ", "21": "سُورَةُ ۴لأَنۢبِيَآءِ", "33": "سُورَةُ ۴لأَحْزَابِ", "46": "سُورَةُ ۴لأَحْقَافِ", "48": "سُورَةُ ۴لْفَتْحِ", "49": "سُورَةُ ۴لْحُجُرَاتِ", "53": "سُورَةُ ۴لنَّجْمِ", "58": "سُورَةُ ۴لْمُجَادلَةِ", "60": "سُورَةُ ۴لْمُمْتَحنَةِ", "66": "سُورَةُ ۴لتَّحْرۣيمِ", "76": "سُورَةُ ۴لإِنسَـٰنِ", "87": "سُورَةُ ۴لأَعْلَي", "89": "سُورَةُ ۴لْفَجْرۣ", "92": "سُورَةُ ۴لّيْلِ", "93": "سُورَةُ ۴لضُّحۭيٰ", "112": "سُورَةُ ۴لإِخْلاَصِ"};SN=SN.map((x,i)=>FX[i+1]||x)}if(kw)KW=kw;buildThumns(j.t);applyMode();
+  Q=j.s;BASM=j.b;SN=j.sn||null;if(SN){const FX={"4": "سُورَةُ ۴لنِّسَاءِ", "7": "سُورَةُ ۴لأَعْرَافِ", "8": "سُورَةُ ۴لأَنفَالِ", "16": "سُورَةُ ۴لنَّحْلِ", "17": "سُورَةُ ۴لإِسْرَآءِ", "21": "سُورَةُ ۴لأَنۢبِيَآءِ", "33": "سُورَةُ ۴لأَحْزَابِ", "46": "سُورَةُ ۴لأَحْقَافِ", "48": "سُورَةُ ۴لْفَتْحِ", "49": "سُورَةُ ۴لْحُجُرَاتِ", "53": "سُورَةُ ۴لنَّجْمِ", "58": "سُورَةُ ۴لْمُجَادلَةِ", "60": "سُورَةُ ۴لْمُمْتَحنَةِ", "66": "سُورَةُ ۴لتَّحْرۣيمِ", "76": "سُورَةُ ۴لإِنسَـٰنِ", "87": "سُورَةُ ۴لأَعْلَي", "89": "سُورَةُ ۴لْفَجْرۣ", "92": "سُورَةُ ۴لّيْلِ", "93": "سُورَةُ ۴لضُّحۭيٰ", "112": "سُورَةُ ۴لإِخْلاَصِ"};SN=SN.map((x,i)=>FX[i+1]||x)}if(kw)KW=kw;hamzaFix();buildThumns(j.t);applyMode();
   // carry over the last selection of the previous version if there is one
   if(!load(PREF,null)){const old=load('warsh-prefs',null);if(old&&old.sel){const o=old.sel;
     if(o.kind==='hizb'){S.kind='hizb';S.n=(o.hizb||1)-1}
@@ -2592,5 +2601,18 @@ html body #main#main{bottom:calc(var(--W)*.1705)!important}
 #fx#fx#fx #fxTop button.on{background:none}
 }
 </style><script id="v83Js">(function(){var p=document.getElementById('pickOv');if(!p)return;function f(){var b=p.querySelector('.mfr b');p.classList.toggle('hz',!!b&&/الحزب/.test(b.textContent))}
-document.addEventListener('click',function(){setTimeout(f,5);setTimeout(f,130)});setInterval(f,600)})();</script><script id="swJs">if('serviceWorker' in navigator&&location.hostname!=='')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script></body>
+document.addEventListener('click',function(){setTimeout(f,5);setTimeout(f,130)});setInterval(f,600)})();</script><script id="swJs">if('serviceWorker' in navigator&&location.hostname!=='')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script><style id="v85St">
+/* نسخة 85: اطار السورة بعرض السطر، ودون شريط التمرير الرمادي */
+html body #t#t .sura{width:100%!important;padding:0 34.05%!important;font-size:5.87cqw!important}
+html body #main#main{scrollbar-width:none!important}html body #main#main::-webkit-scrollbar{display:none!important;width:0!important}
+</style>
+<script id="iosEndJs">(function(){
+// آخر يوم للتجربة على الآيفون والآيباد (سنة-شهر-يوم). فارغ = لا تقييد
+var END='';
+var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+if(!END||!ios)return;var p=END.split('-'),t=new Date(+p[0],p[1]-1,+p[2]+1).getTime(),d=null;
+function chk(){if(d||Date.now()<t)return;try{if(TS.on)tsStop()}catch(e){}document.querySelectorAll('audio,video').forEach(function(m){m.pause()});
+d=document.createElement('div');d.id='iosEnd';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#fffaf0;display:flex;align-items:center;justify-content:center;padding:28px;text-align:center;direction:rtl;font:700 21px/1.9 system-ui,sans-serif;color:#6a080b';
+d.innerHTML='<div>انتهت مدة تجربة «لنتعاهد القرءان» على الآيفون<div style="margin-top:14px;font-weight:500;font-size:17px;color:#3a2a18">جزاكم الله خيرًا على مشاركتكم وملاحظاتكم.</div></div>';document.body.appendChild(d)}
+chk();setInterval(chk,60000);document.addEventListener('visibilitychange',chk)})();</script></body>
 </html>
