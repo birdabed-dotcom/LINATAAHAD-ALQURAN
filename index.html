@@ -377,7 +377,7 @@ if(!load('warsh-merged-st3',false)){const m=[0,1,2,4,6,7];Object.values(PROG).fo
 if(!load('warsh-merged-st4',false)){const m=[0,1,2,2,3,3,4,5];Object.values(PROG).forEach(p=>{p.st=m[p.st]??Math.min(p.st,5)});store(NEWK,PROG);store('warsh-merged-st4',true)}
 let drill=null,scope='all';
 let seed=Date.now()%2147483647||1;function rnd(){seed=seed*48271%2147483647;return seed/2147483647}
-function toast(m){const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1900)}
+function toast(m,ms){const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms||1900)}
 const persist=()=>store(KEY,[...saved]);
 const savePrefs=()=>store(PREF,S);
 
@@ -1348,16 +1348,21 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.vo=0;TS.got=0;TS.pz=0;TS.lock=0;TS.hp=TS.hc=[];if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 92)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 93)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
   tsListen();$('tsGo').textContent='⏸ إيقاف';$('tsGo').classList.add('live');$('tsState').textContent='يستمع…'}
 // الآيفون: لكل خطأ رسالته، ومعها رمزه ليُعرف السبب من صورة الشاشة
-const iosMic=e=>(/CriOS|FxiOS|EdgiOS|GSA\/|FBAN|FBAV|Instagram|WhatsApp/.test(navigator.userAgent)?'التسميع الصوتي لا يعمل في هذا المتصفح. افتح الموقع في Safari':
+const iosMic=e=>{if(e.error==='service-not-allowed'&&!/CriOS|FxiOS|EdgiOS|GSA\/|FBAN|FBAV|Instagram|WhatsApp/.test(navigator.userAgent))return iosHelp(e);toast((/CriOS|FxiOS|EdgiOS|GSA\/|FBAN|FBAV|Instagram|WhatsApp/.test(navigator.userAgent)?'التسميع الصوتي لا يعمل في هذا المتصفح. افتح الموقع في Safari':
   e.error==='not-allowed'?'لم يُسمح باستعمال الميكروفون. اسمح به لهذا الموقع في Safari':
   e.error==='audio-capture'?'الميكروفون مشغول أو غير متاح. أغلق المكالمات وأعد المحاولة':
-  'خدمة التعرف على الصوت غير متاحة في هذا الهاتف. راجع بالضغط على الكلمات')+` (${e.error}${e.message?': '+e.message:''})`;
+  'خدمة التعرف على الصوت غير متاحة في هذا الهاتف. راجع بالضغط على الكلمات')+` (${e.error}${e.message?': '+e.message:''})`,7000)};
+// إذن «Reconnaissance vocale» مرفوض: خطوات تفعيله، وتبقى ظاهرة حتى يغلقها المستعمل
+function iosHelp(e){let d=$('iosHelp');if(!d){d=document.createElement('div');d.id='iosHelp';d.setAttribute('role','dialog');d.setAttribute('aria-label','تفعيل القراءة بالصوت على الآيفون');
+  d.innerHTML='<div><b>لتعمل القراءة بالصوت على الآيفون</b><ol><li>افتح الإعدادات <bdi>Réglages</bdi></li><li>ثم <bdi>Confidentialité et sécurité</bdi></li><li>ثم <bdi>Reconnaissance vocale</bdi></li><li>فعّل <bdi>Safari</bdi></li><li>أغلق التطبيق تمامًا وافتحه من جديد</li></ol><p>إن لم يعمل، فافتح الموقع من <bdi>Safari</bdi> نفسه، لا من أيقونة الشاشة الرئيسية. ويمكنك المراجعة الآن بالضغط على الكلمات.</p><button type="button">فهمت</button><small dir="ltr"></small></div>';
+  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
+  d.querySelector('small').textContent=e.error+(e.message?': '+e.message:'')}
 // each session is a new object with its own phrases, continuing from the current word
 function tsListen(){clearTimeout(TS.tm);const old=TS.rec;TS.rec=null;if(old)try{old.abort()}catch(_){}
   const r=new SR();r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=4;TS.rec=r;TS.segs=[];TS.hp=TS.hc||[];TS.last=TS.open=Date.now();
@@ -1366,7 +1371,7 @@ function tsListen(){clearTimeout(TS.tm);const old=TS.rec;TS.rec=null;if(old)try{
     for(let i=0;i<e.results.length;i++){const q=e.results[i],alts=[];for(let k=0;k<q.length;k++)if(q[k].transcript)alts.push(q[k].transcript);if(alts.length)list.push({alts,final:q.isFinal})}
     if(list.length)tsShow(list[list.length-1].alts[0]);tsFeed(list)};
   r.onspeechstart=()=>{TS.last=Date.now()};
-  r.onerror=e=>{if(TS.rec!==r)return;if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){toast(/iPhone|iPad/.test(navigator.userAgent)?iosMic(e):'الميكروفون غير مسموح به. راجع بالضغط على الكلمات، أو فعّله من إعدادات الموقع');tsStop()}
+  r.onerror=e=>{if(TS.rec!==r)return;if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){/iPhone|iPad/.test(navigator.userAgent)?iosMic(e):toast('الميكروفون غير مسموح به. راجع بالضغط على الكلمات، أو فعّله من إعدادات الموقع');tsStop()}
     else if(e.error==='network'){TS.fail++;if(TS.fail===3)toast('الاتصال بخدمة التعرّف على الصوت ضعيف')}};
   r.onend=()=>again(TS.fail?Math.min(4000,500*TS.fail):60);
   try{r.start()}catch(_){TS.fail++;again(500)}}
@@ -2656,7 +2661,7 @@ html body #main#main{scrollbar-width:none!important}html body #main#main::-webki
 /* نسخة 89: المربعات ظاهرة حتى تُسمع أول كلمة صحيحة (من يراجع بالضغط يراها)، ثم لا تظهر مربعات الكلمات المخفية ولا علامات وقفها، ويبقى رقم الآية. تعود المربعات عند إيقاف الاستماع للمراجعة بالضغط */
 html body.tsLive #t#t .w.tk-h::after{background:none!important;border:0!important;box-shadow:none!important}
 html body.tsLive #t#t .w.tk-h .wk{visibility:hidden!important}
-</style>
+</style><style id="iosHelpSt">#iosHelp{position:fixed;inset:0;z-index:2147483000;background:rgba(20,16,10,.55);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;font:500 17px/1.8 system-ui,sans-serif;color:#1d1a16}#iosHelp>div{background:#fffdf5;border:3px solid #D19441;border-radius:16px;padding:18px 18px 14px;max-width:420px;max-height:88vh;overflow:auto}#iosHelp b{display:block;text-align:center;color:#78251F;font-size:19px}#iosHelp ol{margin:10px 0;padding:0 24px 0 0}#iosHelp bdi{font-weight:700}#iosHelp p{margin:0 0 12px;font-size:15.5px}#iosHelp button{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:#78251F;color:#fff;font:700 18px system-ui,sans-serif}#iosHelp small{display:block;margin-top:8px;text-align:center;color:#6d6350;font-size:11.5px;line-height:1.4}</style>
 <script id="iosEndJs">(function(){
 // آخر يوم للتجربة على الآيفون والآيباد (سنة-شهر-يوم). فارغ = لا تقييد
 var END='';
