@@ -359,6 +359,46 @@ html body #t .sura{background:linear-gradient(180deg,#16418f,#0a2a66 55%,#061c47
 </div></div>
 <div id="toast"></div>
 
+<script id="v95Pos">
+// آخر آية كانت أمام القارئ: تُحفظ عند التمرير وتغيير المقطع، ويفتح التطبيق عليها
+(function(){var K='linataahad-pos',P=null,tm=0,hold=true;
+var M=function(){return document.getElementById('main')},T=function(){return document.getElementById('t')};
+window.hlAya='';
+window.posLoad=function(){try{P=JSON.parse(localStorage.getItem(K))}catch(e){}
+ if(!P||!P.s||!COUNT[P.kind]&&P.kind!=='sura'||!Q[P.s-1]||P.a>nA(P.s)||!(P.n>=0)){P=null;hold=false;return}
+ S.kind=P.kind;S.n=P.n;if(P.kind==='sura'){S.a1=P.a1||1;S.a2=Math.min(P.a2||999,nA(P.n+1))}if(P.tn!=null){S.tn=P.tn;S.t1=P.t1;S.t2=P.t2}
+ if(!curAyat().some(function(x){return x[0]===P.s&&x[1]===P.a})){S.kind='hizb';S.n=unitContaining('hizb',P.s,P.a);S.tn=null}
+ window.hlAya=P.hl||'';if(S.layout==='triple')S.win=Math.max(0,curAyat().findIndex(function(x){return x[0]===P.s&&x[1]===P.a})-1);
+ var user=false,stop=function(){user=true};['touchstart','wheel','keydown','mousedown'].forEach(function(e){addEventListener(e,stop,{once:true,capture:true,passive:true})});
+ var go=function(){paint();var m=M(),t=T();if(user||!t||!t.querySelector('.w[data-w]'))return;
+  if(Math.abs(m.scrollHeight-P.sh)<3&&m.clientWidth===P.cw){m.scrollTop=P.st;return}
+  var e=t.querySelector('.w[data-w="'+P.s+':'+P.a+':0"]')||t.querySelector('.w[data-w^="'+P.s+':'+P.a+':"]');if(e)m.scrollTop+=e.getBoundingClientRect().top-m.getBoundingClientRect().top-(P.a===1?m.clientWidth*.3:6)};
+ [0,60,250,700,1500].forEach(function(d){setTimeout(go,d)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(go,30)});
+ setTimeout(function(){hold=false;paint()},1700)};
+function save(){clearTimeout(tm);if(hold||typeof S==='undefined'||!Q||drill)return;var m=M(),t=T();if(!m||!t||!m.clientHeight)return;
+ var y=m.getBoundingClientRect().top-2,w=t.querySelectorAll('.w[data-w]'),lo=0,hi=w.length;if(!hi)return;
+ while(lo<hi){var k=lo+hi>>1;if(w[k].getBoundingClientRect().top<y)lo=k+1;else hi=k}var e=w[Math.min(lo,w.length-1)],x=e.dataset.w.split(':');
+ // آية بدأت فوق الشاشة وما زالت أمامه: هي المقصودة
+ try{localStorage.setItem(K,JSON.stringify({kind:S.kind,n:S.n,a1:S.a1,a2:S.a2,tn:S.tn,t1:S.t1,t2:S.t2,s:+x[0],a:+x[1],st:Math.round(m.scrollTop),sh:m.scrollHeight,cw:m.clientWidth,hl:window.hlAya}))}catch(_){}}
+window.posSave=function(){clearTimeout(tm);tm=setTimeout(save,350)};
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',function(){if(document.hidden)save()});
+// تلوين الآية بالضغط عليها في القراءة العادية
+function paint(){var t=T();if(!t)return;t.querySelectorAll('.ay.hlA').forEach(function(e){e.classList.remove('hlA')});if(!window.hlAya)return;
+ var w=t.querySelector('.w[data-w^="'+window.hlAya+':"]'),a=w&&w.closest('.ay');if(a)a.classList.add('hlA')}
+addEventListener('DOMContentLoaded',function(){var m=M(),t=T();if(!m||!t)return;m.addEventListener('scroll',posSave,{passive:true});
+ new MutationObserver(function(){paint();posSave()}).observe(t,{childList:true});
+ t.addEventListener('click',function(e){if(typeof S==='undefined'||drill||document.body.classList.contains('tsOpen')||t.querySelector('.b,.tk-h'))return;
+  var a=e.target.closest('.ay'),w=a&&a.querySelector('.w[data-w]');if(!w||String(getSelection()))return;var k=w.dataset.w.split(':').slice(0,2).join(':');window.hlAya=window.hlAya===k?'':k;paint();posSave()})});
+// زر الرجوع في الهاتف يغلق النافذة المفتوحة أولا
+var IDS='#iosHelp,#fsOvNew,#quiz,#panel,#search,#ttmOv,#pickOv,#tjwOv,#viewOv',pushed=!!(history.state&&history.state.ov),skip=false,gone=0;
+function open(){return Array.prototype.filter.call(document.querySelectorAll(IDS),function(e){return e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).opacity!=='0'})}
+function chk(){var o=open().length;if(o){gone=0;if(!pushed&&!skip){pushed=true;try{history.pushState({ov:1},'')}catch(_){pushed=false}}}
+ else if(pushed&&!skip&&++gone>1){gone=0;pushed=false;if(history.state&&history.state.ov){skip=true;setTimeout(function(){skip=false},600);history.back()}}}
+document.addEventListener('click',function(){setTimeout(chk,40)});setInterval(chk,220);
+addEventListener('popstate',function(){if(skip){skip=false;return}if(!pushed||history.state&&history.state.ov)return;pushed=false;
+ var o=open();if(!o.length)return;o.sort(function(a,b){return(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0)});var e=o[o.length-1],b=e.querySelector('#fsBackNew,.mfr button,.bkBtn')||e.querySelector('button');if(b)b.click()});
+})();</script>
+<style id="v95St">html body #t#t .ay.hlA{background:#e9dcb2;border-radius:.16em;-webkit-box-decoration-break:clone;box-decoration-break:clone}html body.tsOpen #t#t .ay.hlA{background:none}</style>
 <script>
 const $=id=>document.getElementById(id);
 const AR=n=>n.toString();
@@ -1348,7 +1388,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.vo=0;TS.got=0;TS.pz=0;TS.lock=0;TS.hp=TS.hc=[];if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 94)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 95)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
@@ -1842,7 +1882,7 @@ Promise.all([getF('quran.json',r=>r.json(),20000),getF('kw.txt',r=>r.text(),1000
     else if(o.kind==='half'){S.kind='half';S.n=(o.half||1)-1}
     else if(o.kind==='sura'||o.kind==='range'){S.kind='sura';S.n=(o.sura||1)-1;S.a1=o.kind==='range'?o.from:1;S.a2=o.kind==='range'?o.to:999}
     if(old.ratio&&['0.5','0.6','0.7','0.8','0.9'].includes(old.ratio))S.ratio=old.ratio}}
-  S.mode='new';S.fit=false;if(!S.seen){S.layout='flow';S.kind='hizb';S.n=0;S.a1=1;S.a2=7;S.fs=23;S.wl=false;S.seen=1}if(!S.fs25){if(!S.fs||S.fs<=21)S.fs=25;S.fs25=1}S.triIntro=1;S.win=0;applyFont();
+  S.mode='new';S.fit=false;if(!S.seen){S.layout='flow';S.kind='hizb';S.n=0;S.a1=1;S.a2=7;S.fs=23;S.wl=false;S.seen=1}if(!S.fs25){if(!S.fs||S.fs<=21)S.fs=25;S.fs25=1}S.triIntro=1;S.win=0;applyFont();if(window.posLoad)posLoad();
   {const v=parseFloat(S.ratio);S.ratio=String(RATIOS.reduce((b,r)=>Math.abs(r-v)<Math.abs(b-v)?r:b,0.5))}
   if(!(S.n>=0&&S.n<COUNT[S.kind]))S.n=0;
   if(S.kind==='sura'){const n=nA(S.n+1);S.a1=Math.max(1,Math.min(n,S.a1||1));S.a2=Math.max(S.a1,Math.min(n,S.a2||n))}
