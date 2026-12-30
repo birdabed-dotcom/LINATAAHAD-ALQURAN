@@ -1389,7 +1389,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.vo=0;TS.got=0;TS.pz=0;TS.lock=0;TS.hp=TS.hc=[];if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 103)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 104)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
@@ -2590,8 +2590,8 @@ g.onclick=function(e){var b=e.target.closest('button');if(!b)return;var p=last=+
  if(TS.on)tsStop();var w=tsm.classList.contains('on');if(!w)tb.onclick();setTimeout(function(){setRev(1-p/100);mark()},w?0:350);$i('hdOv').classList.remove('on')};
 $i('hdAll').onclick=function(){if(TS.on)tsStop();if(tsm.classList.contains('on'))tb.click();setRev(0);$i('hdOv').classList.remove('on');setTimeout(mark,60)};
 setInterval(mark,300);mark()})();
-// ---- التلقي: التلاوة وقفة وقفة. ملف لكل حزب في مجلد tilawa، وكل حزب يُرفع يظهر وحده ----
-(function(){var D='tilawa/',K='linataahad-talaqqi',GAP=700,ov=$i('talOv'),A=new Audio(),J={},S=[],V=[],lo=0,hi=0,cur=-1,left=0,on=false,timer=0,ready=false,job=0,urls={},cf='',main='',pr=null,lastK=-1,avail=null,o={rep:1,spd:1,h:60,t:1};
+// ---- التلقي: التلاوة وقفة وقفة. ملف واحد لكل حزب (H60.bin) بجانب الصفحة: فهرس الوقفات ثم أصوات الأثمان، ويُحمَّل منه الثمن المطلوب وحده. وكل حزب يُرفع يظهر وحده ----
+(function(){var K='linataahad-talaqqi',GAP=700,ov=$i('talOv'),A=new Audio(),J={},S=[],V=[],lo=0,hi=0,cur=-1,left=0,on=false,timer=0,ready=false,job=0,urls={},cf='',main='',pr=null,lastK=-1,avail=null,o={rep:1,spd:1,h:60,t:1};
 A.preservesPitch=A.webkitPreservesPitch=A.mozPreservesPitch=true;
 try{var v=JSON.parse(localStorage.getItem(K)||'{}');if(v.rep>=0&&v.rep<=999)o.rep=v.rep|0;if([1,.95,.9,.85].indexOf(v.spd)>=0)o.spd=v.spd;if(v.h>=1&&v.h<=60)o.h=v.h;if(v.t>=1&&v.t<=8)o.t=v.t}catch(_){}
 function save(){try{localStorage.setItem(K,JSON.stringify(o))}catch(_){}}
@@ -2619,9 +2619,12 @@ $i('talLess').onclick=function(){setR(Math.max(1,(o.rep||2)-1))};$i('talMore').o
 [[1,'عادية'],[.95,'95%'],[.9,'90%'],[.85,'85%']].forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[1];b.classList.toggle('on',o.spd===x[0]);b.onclick=function(){o.spd=x[0];A.playbackRate=x[0];save();$i('talV').querySelectorAll('button').forEach(function(c){c.classList.toggle('on',c===b)})};$i('talV').appendChild(b)});
 function range(a,b){if(b<a)b=a;if(on)stop();$i('talA').value=a;$i('talZ').value=b;lo=S.findIndex(function(s){return s.v.indexOf(a)>=0});for(hi=S.length-1;S[hi].v.indexOf(b)<0;)hi--;cur=-1;S.forEach(function(s,k){s.el.hidden=k<lo||k>hi;s.el.classList.remove('on')});$i('talL').querySelectorAll('.su').forEach(function(e){e.hidden=!S.some(function(s){return s.hd===e&&!s.el.hidden})});say()}
 $i('talA').onchange=function(){range(+this.value,+$i('talZ').value)};$i('talZ').onchange=function(){var b=+this.value;range(Math.min(+$i('talA').value,b),b)};
-function hz(h){return J[h]||(J[h]=fetch(D+'H'+String(h).padStart(2,'0')+'.json').then(function(r){if(r.status===404)return null;if(!r.ok)throw 0;return r.json()}).catch(function(){delete J[h];throw 0}))}
-// الأحزاب المتاحة: من 60 نزولا إلى أول حزب لم يُرفع بعد
-function find(){if(avail)return Promise.resolve(avail);var L=[];return(function nx(h){return h<1?L:hz(h).then(function(j){if(!j)return L;L.push(h);return nx(h-1)})})(60).then(function(L){return avail=L})}
+function bin(h){return 'H'+String(h).padStart(2,'0')+'.bin'}
+// جزء من الملف. إن أرسل الخادم الملف كاملا اقتطعنا منه الجزء
+function part(h,a,b){return fetch(bin(h),{headers:{Range:'bytes='+a+'-'+(b-1)}}).then(function(r){if(r.status===404)return null;if(!r.ok)throw 0;return r.arrayBuffer().then(function(x){return r.status===206?x:x.slice(a,b)})})}
+function hz(h){return J[h]||(J[h]=part(h,0,131072).then(function(x){if(!x)throw 0;var n=+new TextDecoder().decode(x.slice(0,8));if(!(n>0))throw 0;return(x.byteLength>=n+8?Promise.resolve(x):part(h,0,n+8)).then(function(y){var j=JSON.parse(new TextDecoder().decode(y.slice(8,n+8)));j.o=n+8;return j})}).catch(function(e){delete J[h];throw e}))}
+// الأحزاب المتاحة: من 60 نزولا، إلى أول حزب لم يُرفع بعد
+function find(){if(avail)return Promise.resolve(avail);var L=[];function nx(h){if(h<1)return L;var g=[];for(var i=h;i>0&&i>h-6;i--)g.push(i);return Promise.all(g.map(function(x){return fetch(bin(x),{method:'HEAD'}).then(function(r){if(r.status!==404&&!r.ok)throw 0;return r.ok})})).then(function(R){var k=R.indexOf(false);L=L.concat(k<0?g:g.slice(0,k));return k<0?nx(h-6):L})}return Promise.resolve(nx(60)).then(function(L){return avail=L.length?L:null,L})}
 function load(t){var id=++job;stop();ready=false;cur=-1;o.t=t;save();$i('talH').value=o.h;$i('talT').value=t;msg('جارٍ تحميل الصوت…');$i('talS').scrollTop=0;
  hz(o.h).then(function(j){if(id!==job)return;var F='H'+String(o.h).padStart(2,'0')+'_T0'+t+'.mp3',L=$i('talL'),hd=null,prev='';S=j.t[t].map(function(x){return{s:x.s,e:x.e,x:x.x,w:x.w,f:x.f}});V=[];main=F;L.textContent='';$i('talA').textContent=$i('talZ').textContent='';
  S.forEach(function(s){var seen=[];s.v=[];s.ix=s.w.map(function(w){var q=w.slice(0,3).join(),k=w[0]+':'+(w[1]||1),i=V.indexOf(k);if(i<0)i=V.push(k)-1;if(s.v.indexOf(i)<0)s.v.push(i);var y=seen.indexOf(q);return y<0?seen.push(q)-1:y});s.keys=seen});
@@ -2630,7 +2633,7 @@ function load(t){var id=++job;stop();ready=false;cur=-1;o.t=t;save();$i('talH').
   hzf(s.x).split(' ').forEach(function(w,k){var e=document.createElement('span');e.className='w';e.textContent=w;var y=s.keys[k].split(','),z=(s.keys[k+1]||S[i+1]&&S[i+1].keys[0]||'').split(',');if(y[1]!=='0'&&(z[0]!==y[0]||z[1]!==y[1])){var c=document.createElement('span'),g=document.createElement('span');c.className='a';c.textContent=y[1];g.className='nw';g.appendChild(e);g.appendChild(c);b.appendChild(g)}else b.appendChild(e);b.appendChild(document.createTextNode(' '))});
   b.onclick=function(){on&&cur===i?stop():start(i)};L.appendChild(b)});range(0,V.length-1);msg('جارٍ تحميل الصوت…');
  var need=[F];S.forEach(function(s){if(s.f&&need.indexOf(s.f)<0)need.push(s.f)});
- return Promise.all(need.map(function(n){return fetch(D+n).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})})).then(function(B){if(id!==job)return;Object.keys(urls).forEach(function(k){URL.revokeObjectURL(urls[k])});urls={};cf='';need.forEach(function(n,i){urls[n]=URL.createObjectURL(new Blob([B[i]],{type:'audio/mpeg'}))});A.preload='auto';src(S[lo].f||main).catch(function(){cf=''});ready=true;say()})}).catch(function(){if(id===job){ready=false;msg('تعذّر تحميل الصوت. تحقق من الإنترنت، ثم اختر الثمن مرة أخرى.')}})}
+ return Promise.all(need.map(function(n){var p=j.F[n];return part(o.h,j.o+p[0],j.o+p[0]+p[1]).then(function(x){if(!x||x.byteLength!==p[1])throw 0;return x})})).then(function(B){if(id!==job)return;Object.keys(urls).forEach(function(k){URL.revokeObjectURL(urls[k])});urls={};cf='';need.forEach(function(n,i){urls[n]=URL.createObjectURL(new Blob([B[i]],{type:'audio/mpeg'}))});A.preload='auto';src(S[lo].f||main).catch(function(){cf=''});ready=true;say()})}).catch(function(){if(id===job){ready=false;msg('تعذّر تحميل الصوت. تحقق من الإنترنت، ثم اختر الثمن مرة أخرى.')}})}
 for(var i=1;i<9;i++)$i('talT').appendChild(new Option('الثمن '+i,i));
 $i('talT').onchange=function(){load(+this.value)};$i('talH').onchange=function(){o.h=+this.value;load(1)};
 // يفتح على الموضع المعروض في الصفحة إن كانت تلاوته متاحة
