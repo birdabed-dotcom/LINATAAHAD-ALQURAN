@@ -1388,7 +1388,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.vo=0;TS.got=0;TS.pz=0;TS.lock=0;TS.hp=TS.hc=[];if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 99)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 100)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
@@ -2716,7 +2716,7 @@ html body #main#main #t{padding-left:calc(var(--W)*.050)!important;padding-right
 /* زر الرجوع أسفل النوافذ */
 @media (min-height:500px){
 html body :is(#quiz,#panel,#search,#ttmOv,#pickOv,#tjwOv,#viewOv)>.mfr.mfr{height:100%}
-html body :is(#quiz,#panel,#search,#ttmOv,#pickOv,#tjwOv,#viewOv)>.mfr.mfr button{top:auto;bottom:calc(var(--fw)*.1865);left:50%;transform:translateX(-50%);height:calc(var(--fw)*.088);padding:0 calc(var(--fw)*.085);font-size:calc(var(--fw)*.044)}
+html body :is(#quiz,#panel,#search,#ttmOv,#pickOv,#tjwOv,#viewOv)>.mfr.mfr button{top:auto;bottom:calc(var(--fw)*.1865);left:auto;right:calc(var(--fw)*.155);transform:none;height:calc(var(--fw)*.088);padding:0 calc(var(--fw)*.085);font-size:calc(var(--fw)*.044)}
 }
 </style><script id="v94Js">(function(){
 // الضغط على زخرفة إطار النافذة يرجع إلى النص. لا يعمل أثناء أسئلة الاختبار حتى لا يضيع بضغطة غير مقصودة
