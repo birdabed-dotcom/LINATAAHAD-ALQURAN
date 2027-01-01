@@ -488,7 +488,7 @@ function render(){
   if(tri){S.win=Math.max(0,Math.min(S.win||0,ay.length-3));ay=ay.slice(S.win,S.win+3);centre=ay.length>=3?1:0}
   let h='',lastS=null,total=0;
   ay.forEach(([s,a],idx)=>{
-    if(s!==lastS&&a===1){h+=`<span class="sura sura-f"><span class="snf">${snF(s)}</span></span>`;if(s!==9)h+=`<span class="basm">${BASM}</span>`}
+    if(s!==lastS&&a===1){h+=`<span class="sura sura-f"><span class="snf">${snF(s)}</span></span>`;if(s!==9)h+=`<span class="basm">${basmOf(s)}</span>`}
     else if(drill&&idx>0){const [ps,pa]=ay[idx-1];if(pa!==a-1)h+='… '}
     lastS=s;
     const dim=tri&&idx!==centre;
@@ -698,6 +698,8 @@ const QZ={qs:[],i:0,ok:0,bad:[],answered:false};
 // همزة «ءَلاَيَٰتٍ» و«ءَلِادَمَ»: في ملف النص ملتصقة بالكلمة السابقة، وفي المصحف المحمدي بكلمتها. تُنقل المسافة وحدها، ولا يتغير حرف
 const HZF=/([^ \u00a0]+)\u00a0([\u0621\ufe80]\u064e) (ل[^ ]+)/g,hzf=x=>x.replace(HZF,(m,a,h,b)=>a+' '+h+b);
 // مسافات زائدة داخل الكلمة، تُحذف وحدها ولا يتغير حرف (راجعها صاحب التطبيق في المصحف): سورة، آية
+// علامة الوقف الهبطي بعد البسملة في هذه السور الأربع: تُنقل من أول آيتها إلى آخر البسملة
+const WQ4=new Set([75,83,90,104]);const basmOf=s=>WQ4.has(s)?BASM.replace(/(\S+)\s*$/,'$1\u0610'):BASM;function waqfFix(){for(const [s,a] of [[75,1],[75,2],[90,1]]){const A=Q[s-1][1],x=A[a-1],o=Array.isArray(x)?x[0]:x,n=o.replace('\u0671\u064F','\u0623\u064F');if(Array.isArray(x))x[0]=n;else A[a-1]=n}for(const s of WQ4){const A=Q[s-1][1],x=A[0],o=Array.isArray(x)?x[0]:x,n=o.replace('\u0610','');if(Array.isArray(x))x[0]=n;else A[0]=n}}
 const SPF=[[2,273],[3,158],[11,12],[11,44],[18,48],[21,77],[89,31]];
 function hamzaFix(){for(const [s,a] of SPF){const A=Q[s-1][1],x=A[a-1],n=(Array.isArray(x)?x[0]:x).split(' ').map(w=>{const i=w.indexOf('\u00a0');if(i<1||i===w.length-1)return w;
     const c=w.replace(/\u00a0/g,'');KW.set(c,toK1(w));return c}).join(' ');if(Array.isArray(x))x[0]=n;else A[a-1]=n}
@@ -1391,7 +1393,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.vo=0;TS.got=0;TS.pz=0;TS.lock=0;TS.hp=TS.hc=[];if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 122)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 126)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
@@ -1878,7 +1880,7 @@ const getF=async(u,f,ms)=>{for(let i=0;i<3;i++){const c=new AbortController(),t=
 Promise.all([getF('quran.json',r=>r.json(),20000),getF('kw.txt',r=>r.text(),10000).then(t=>{const b=Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}).then(t=>{const m=new Map();t.split('\n').forEach(l=>{const i=l.indexOf('\t');if(i>0)m.set(l.slice(0,i),l.slice(i+1))});return m}).catch(()=>null)]).then(([j,kw])=>{
   S.qf='rasmi';if(S.kind==='half'||S.kind==='rub'){S.n=S.kind==='half'?S.n*4:S.n*2;S.kind='thumn'}if(!S.seen)S.layout='flow';
 
-  Q=j.s;BASM=j.b;SN=j.sn||null;if(SN){const FX={"4": "سُورَةُ ۴لنِّسَاءِ", "7": "سُورَةُ ۴لأَعْرَافِ", "8": "سُورَةُ ۴لأَنفَالِ", "16": "سُورَةُ ۴لنَّحْلِ", "17": "سُورَةُ ۴لإِسْرَآءِ", "21": "سُورَةُ ۴لأَنۢبِيَآءِ", "33": "سُورَةُ ۴لأَحْزَابِ", "46": "سُورَةُ ۴لأَحْقَافِ", "48": "سُورَةُ ۴لْفَتْحِ", "49": "سُورَةُ ۴لْحُجُرَاتِ", "53": "سُورَةُ ۴لنَّجْمِ", "58": "سُورَةُ ۴لْمُجَادلَةِ", "60": "سُورَةُ ۴لْمُمْتَحنَةِ", "66": "سُورَةُ ۴لتَّحْرۣيمِ", "76": "سُورَةُ ۴لإِنسَـٰنِ", "87": "سُورَةُ ۴لأَعْلَي", "89": "سُورَةُ ۴لْفَجْرۣ", "92": "سُورَةُ ۴لّيْلِ", "93": "سُورَةُ ۴لضُّحۭيٰ", "112": "سُورَةُ ۴لإِخْلاَصِ"};SN=SN.map((x,i)=>FX[i+1]||x)}if(kw)KW=kw;hamzaFix();buildThumns(j.t);applyMode();setTimeout(tsVoc,3000);
+  Q=j.s;BASM=j.b;SN=j.sn||null;if(SN){const FX={"4": "سُورَةُ ۴لنِّسَاءِ", "7": "سُورَةُ ۴لأَعْرَافِ", "8": "سُورَةُ ۴لأَنفَالِ", "16": "سُورَةُ ۴لنَّحْلِ", "17": "سُورَةُ ۴لإِسْرَآءِ", "21": "سُورَةُ ۴لأَنۢبِيَآءِ", "33": "سُورَةُ ۴لأَحْزَابِ", "46": "سُورَةُ ۴لأَحْقَافِ", "48": "سُورَةُ ۴لْفَتْحِ", "49": "سُورَةُ ۴لْحُجُرَاتِ", "53": "سُورَةُ ۴لنَّجْمِ", "58": "سُورَةُ ۴لْمُجَادلَةِ", "60": "سُورَةُ ۴لْمُمْتَحنَةِ", "66": "سُورَةُ ۴لتَّحْرۣيمِ", "76": "سُورَةُ ۴لإِنسَـٰنِ", "87": "سُورَةُ ۴لأَعْلَي", "89": "سُورَةُ ۴لْفَجْرۣ", "92": "سُورَةُ ۴لّيْلِ", "93": "سُورَةُ ۴لضُّحۭيٰ", "112": "سُورَةُ ۴لإِخْلاَصِ"};SN=SN.map((x,i)=>FX[i+1]||x)}if(kw)KW=kw;hamzaFix();waqfFix();buildThumns(j.t);applyMode();setTimeout(tsVoc,3000);
   // carry over the last selection of the previous version if there is one
   if(!load(PREF,null)){const old=load('warsh-prefs',null);if(old&&old.sel){const o=old.sel;
     if(o.kind==='hizb'){S.kind='hizb';S.n=(o.hizb||1)-1}
