@@ -721,8 +721,8 @@ QNOTE.locate='أين ورد قول الله تعالى: تُعرض آية ورد
 QNOTE.order='ترتيب الآيات والسور وبدايات الأحزاب والأثمان: تُعرض ثلاث آيات متتالية، أو أربع سور متقاربة، أو بدايات أربعة أحزاب أو أربعة أثمان متتالية، في غير ترتيبها، فتضغط عليها بترتيبها في المصحف. وما أخطأت فيه تنتقل بداياته مباشرة إلى قائمة التثبيت.';
 QZ.types=new Set(load('warsh-quiz-types',['word']).filter(t=>QTT[t]));if(!QZ.types.size)QZ.types.add('word');
 // one or more of the four kinds, mixed in one quiz
-function qzType(t){if(t){QZ.types=new Set([t]);store('warsh-quiz-types',[...QZ.types])}
-  const ts=Object.keys(QTT).filter(x=>QZ.types.has(x)).slice(0,1);QZ.type=ts[0];if(QZ.types.size>1)QZ.types=new Set(ts);
+function qzType(t){if(t){const s=new Set(QZ.types);if(s.has(t)){if(s.size>1)s.delete(t)}else s.add(t);QZ.types=s;store('warsh-quiz-types',[...QZ.types])}
+  const ts=Object.keys(QTT).filter(x=>QZ.types.has(x));QZ.type=ts.length===1?ts[0]:'mix';
   document.querySelectorAll('#qzTabs button').forEach(b=>b.classList.toggle('on',QZ.types.has(b.dataset.t)));
   $('qzNote').innerHTML=ts.map(x=>'<span><b>'+QTT[x]+':</b> '+QSH[x]+'</span>').join('');
   $('qzTitle').textContent=ts.length===1?({open:'بدايات السور',word:'اختبار المتشابهات',name:'أسماء الله الحسنى',head:'بدايات الأحزاب والأثمان',link:'الربط بين الآيات والسور',order:'ترتيب الآيات والسور والأحزاب والأثمان',locate:'أين ورد قول الله تعالى'})[ts[0]]:'اختبار الحفظ';ladDraw()}
@@ -1053,8 +1053,10 @@ function ladDraw(){const t=QZ.type,l=ladOf(t),p=ladPk(t),r=p?p.res:[],end=r.leng
   if(QFREE){$('qzLad').innerHTML=`<div class="lad-n">اختبار حر: لا يفتح مستوى، ولا يُسجَّل فيه شيء.</div>`;$('qzGo').textContent=has?'ابدأ الاختبار الحر':'اختر أولًا';return}
   $('qzLad').innerHTML=`<div class="lad-t">المستوى ${lvN(lv)}${lv===LMAX?` · الختمات: ${l.kh||0}`:''}</div><div class="lad-n">${lv<LMAX?`يفتح المستوى ${lv+1} عند ${nq(lvNeed(lv+1))}`:'المستوى الأخير: الختمة كاملة'}</div><div class="lad-v${has?' ok':''}"><i style="width:${Math.min(100,v/60*100)}%"></i></div><div class="lad-n"><b class="${has?'ok':''}">${has?'✓ ':''}المجموع المعروض: ${v}</b></div>`+(r.length?ladBar(r)+`<div class="lad-n">${end?`أصبت ${ok} من ${PK}. ${ok>=UP?'اجتزت الباقة':'لم تبلغ '+UP+'، أعد الباقة'}`:`أجبت عن ${r.length} من ${PK}، أصبت منها ${ok}.`}</div>`:'');
   $('qzGo').textContent=!has?'اختر أولًا':end?(ok>=UP?'باقة جديدة':'أعد الباقة'):r.length?'تابع الباقة':'ابدأ الاختبار'}
+// أسئلة من كل المحاور المختارة معًا، بالتناوب ثم خلط
+function mixQs(n){const mk={word:makeQuestions,name:makeNameQuestions,link:makeLinkQuestions,head:makeHeadQuestions,open:makeOpenQuestions,order:makeOrderQuestions,locate:makeLocateQuestions};const ts=Object.keys(QTT).filter(x=>QZ.types.has(x));const pools=ts.map(x=>mk[x](n).map(q=>{q.mhw=x;return q}));const out=[],seen=new Set();let any=true;while(out.length<n&&any){any=false;for(const P of pools){while(P.length){const q=P.shift(),id=q.s+':'+q.a+':'+q.ask;if(seen.has(id))continue;seen.add(id);out.push(q);any=true;break}if(out.length>=n)break}}return shuf(out)}
 function quizStart(){
-  const t=QZ.type,l=ladOf(t),mk={word:makeQuestions,name:makeNameQuestions,link:makeLinkQuestions,head:makeHeadQuestions,open:makeOpenQuestions,order:makeOrderQuestions,locate:makeLocateQuestions};
+  const t=QZ.type,l=ladOf(t),mk={mix:mixQs,word:makeQuestions,name:makeNameQuestions,link:makeLinkQuestions,head:makeHeadQuestions,open:makeOpenQuestions,order:makeOrderQuestions,locate:makeLocateQuestions};
   if(!selVal()){toast(QMODE==='hizb'?'اختر حزبًا واحدًا على الأقل':'اختر سورة واحدة على الأقل');return}
   const lv=lvNow();let p=QFREE?null:ladPk(t);if(p&&t==='word'&&p.qs.some(q=>!q.v2))p=null;
   if(p&&p.res.length>=PK&&ladSum(p.res)>=UP)p=null;   // باقة ناجحة: تُولّد باقة جديدة
@@ -1063,7 +1065,7 @@ function quizStart(){
     // محور قليل الأسئلة في الاختيار: تُكمل الباقة من بقية القرآن
     if(qs.length<PK){const has=new Set(qs.map(q=>q.s+':'+q.a+':'+q.ask));QALL=true;for(let k=0;k<4&&qs.length<PK;k++)for(const q of mk[t](PK)){const id=q.s+':'+q.a+':'+q.ask;if(qs.length<PK&&!has.has(id)){has.add(id);qs.push(q)}}QALL=false}
     if(!qs.length){toast(t==='link'?'لا توجد آيات كافية للربط، وسّع الاختيار':t==='head'?'لا توجد بدايات أثمان في هذا المقطع، وسّع الاختيار':t==='order'?'لا توجد آيات كافية للترتيب، وسّع الاختيار':t==='name'?'لا توجد آيات كافية تُختم بأسماء الله الحسنى في هذا المقطع، وسّع الاختيار':t==='open'?'لا تشابه في بدايات السور المختارة، أضف سورًا أخرى أو اختر «كل السور»':'لا توجد آيات كافية في هذا المقطع');return}
-    qs.forEach(q=>q.mhw=t);p={sc:ladScope(),qs,res:[],bad:[]};if(!QFREE){l.pk=p;store(LADK,LAD)}}
+    qs.forEach(q=>q.mhw=q.mhw||t);p={sc:ladScope(),qs,res:[],bad:[]};if(!QFREE){l.pk=p;store(LADK,LAD)}}
   QZ.pk=p;QZ.lad=!QFREE;QZ.lv=lv;QZ.qs=p.qs;QZ.i=p.res.length;QZ.ok=ladSum(p.res);QZ.bad=p.bad.map(b=>({q:p.qs[b.k],keys:b.keys}));
   $('qzSetup').style.display='none';$('qzEnd').style.display='none';$('qzBody').style.display='block';quizShow();
 }
@@ -1389,7 +1391,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.vo=0;TS.got=0;TS.pz=0;TS.lock=0;TS.hp=TS.hc=[];if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 120)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 122)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
@@ -2623,7 +2625,7 @@ function doneW(){var h=S[wt.c].el.classList.contains('hid');endW();if(h)msg('ت�
 function stop(){on=auto=false;endW();wake(false);clearTimeout(timer);A.pause();mark(lastK=-1);say()}
 function src(n){if(cf===n)return pr;cf=n;return pr=new Promise(function(ok,no){A.onloadedmetadata=ok;A.onerror=no;A.src=urls[n]})}
 function fail(){cf='';on=false;say();msg('تعذّر تشغيل الصوت. اضغط ▶ مرة أخرى.')}
-function go(){var me=cur,j=job;src(S[cur].f||main).then(function(){if(!on||cur!==me||j!==job)return;A.currentTime=S[cur].s;A.playbackRate=1;A.play().then(function(){requestAnimationFrame(tick)}).catch(function(e){if(e.name!=='AbortError')fail()})},fail)}
+function go(){var me=cur,j=job;src(S[cur].f||main).then(function(){if(!on||cur!==me||j!==job)return;A.currentTime=S[cur].s;A.playbackRate=0.85;A.play().then(function(){requestAnimationFrame(tick)}).catch(function(e){if(e.name!=='AbortError')fail()})},fail)}
 function start(i){if(!ready)return;endW();clearTimeout(timer);A.pause();cur=Math.min(hi,Math.max(lo,i));left=o.rep||1;on=true;wake(true);S.forEach(function(s,k){s.el.classList.toggle('on',k===cur)});
  var b=$i('talS'),r=S[cur].el.getBoundingClientRect(),q=b.getBoundingClientRect();if(r.top<q.top||r.bottom>q.bottom)b.scrollTop+=r.top-q.top-8;say();go();if(i>=hi-2)ahead()}
 function check(){if(!on||A.paused||A.seeking)return;var s=S[cur],t=A.currentTime,k=-1;s.w.forEach(function(w,i){if(w[3]<=t+.05)k=i});if(k!==lastK)mark(lastK=k);if(t>=s.e){A.pause();mark(lastK=-1);hold()}}
