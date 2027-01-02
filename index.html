@@ -189,6 +189,7 @@ main{padding:10px 10px 12px}
 .bottom .row .dk:active{filter:brightness(1.2)}
 .primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .qz-tabs button.on{background:var(--accent);border-color:var(--accent)}
+.qz-tabs{gap:4px 6px;justify-content:flex-start}.qz-tabs button{flex:0 0 auto;padding:4px 9px;font-size:12px;border-radius:8px}.qz-tabs button::before{content:'☐ '}.qz-tabs button.on::before{content:'☑ '}.qz-tabs button small{display:none}
 .qz-mt{background:#fff7e3;border-color:#e3c983}
 .qz-mw{color:#1f6b4c}
 #toast{background:#0b3a2c;color:#f6efdc;border:1px solid var(--gold)}
@@ -1393,7 +1394,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.vo=0;TS.got=0;TS.pz=0;TS.lock=0;TS.hp=TS.hc=[];if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 131)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 132)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
