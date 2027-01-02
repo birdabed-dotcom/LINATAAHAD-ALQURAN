@@ -1161,7 +1161,7 @@ function quizScore(good,keys){
     // a wrong answer joins the review list at once (the free test records nothing)
     if(QFREE)return quizHead();let n=0;(keys||[]).forEach(k=>{if(!saved.has(k)){saved.set(k,'m');n++}});if(n){persist();count()}if((keys||[]).length)toast(n?'انتقل الخطأ إلى قائمة التثبيت':'هذا الموضع موجود في قائمة التثبيت')}quizHead();
 }
-function quizNext(){QZ.i++;if(QZ.i<QZ.qs.length)quizShow();else quizEnd()}
+function quizNext(){QZ.i++;if(QZ.i<QZ.qs.length){quizShow();quizTop()}else quizEnd()} function quizTop(){['quiz','qzBody','qzPg'].forEach(function(id){var e=document.getElementById(id);if(e&&e.scrollTop)e.scrollTop=0});try{window.scrollTo(0,0)}catch(_){}}
 function quizEnd(){
   $('qzBody').style.display='none';$('qzEnd').style.display='block';if(!QFREE){TOT.n++;totSave()}
   const n=QZ.qs.length;
@@ -1394,7 +1394,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.vo=0;TS.got=0;TS.pz=0;TS.lock=0;TS.hp=TS.hc=[];if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 140)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 141)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
