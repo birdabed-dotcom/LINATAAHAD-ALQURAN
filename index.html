@@ -1393,7 +1393,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.vo=0;TS.got=0;TS.pz=0;TS.lock=0;TS.hp=TS.hc=[];if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 129)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 130)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
@@ -2662,14 +2662,15 @@ var busy=false;function load(t){var id=++job;busy=true;stop();ready=false;cur=-1
   twFix(s,hzf(s.x)).split(' ').forEach(function(w,k){var e=document.createElement('span');e.className='w';var tx=document.createElement('i');tx.textContent=w;e.appendChild(tx);var y=s.keys[k].split(','),z=(s.keys[k+1]||S[i+1]&&S[i+1].keys[0]||'').split(',');if(y[1]!=='0'&&(z[0]!==y[0]||z[1]!==y[1])){var c=document.createElement('span'),g=document.createElement('span');c.className='a';c.textContent=y[1];g.className='nw';g.appendChild(e);g.appendChild(c);b.appendChild(g)}else b.appendChild(e);b.appendChild(document.createTextNode(' '))});
   b.onclick=function(){if(wt&&cur===i){if(b.classList.contains('hid'))b.classList.remove('hid');else start(i);return}on&&cur===i?stop():start(i)};L.appendChild(b)});pick();msg('جارٍ تحميل الصوت…');
  var need=[F];S.forEach(function(s){if(s.f&&need.indexOf(s.f)<0)need.push(s.f)});
- return Promise.all(need.map(function(n){return piece(j,o.h,n)})).then(function(B){if(id!==job)return;Object.keys(urls).forEach(function(k){URL.revokeObjectURL(urls[k])});urls={};cf='';need.forEach(function(n,i){urls[n]=URL.createObjectURL(new Blob([B[i]],{type:'audio/mpeg'}))});A.preload='auto';src(S[lo].f||main).catch(function(){cf=''});ready=true;busy=false;if(auto)start(lo);else say()})}).catch(function(){if(id===job){ready=false;busy=false;msg('تعذّر تحميل الصوت. تحقق من الإنترنت، ثم اضغط ▶.')}})}
+ return Promise.all(need.map(function(n){return piece(j,o.h,n)})).then(function(B){if(id!==job)return;Object.keys(urls).forEach(function(k){URL.revokeObjectURL(urls[k])});urls={};cf='';need.forEach(function(n,i){urls[n]=URL.createObjectURL(new Blob([B[i]],{type:'audio/mpeg'}))});A.preload='auto';src(S[lo].f||main).catch(function(){cf=''});ready=true;busy=false;if(startOnOpen)beginAt();else if(auto)start(lo);else say()})}).catch(function(){if(id===job){ready=false;busy=false;msg('تعذّر تحميل الصوت. تحقق من الإنترنت، ثم اضغط ▶.')}})}
 for(var i=1;i<9;i++)$i('talT').appendChild(new Option('الثمن '+i,i));
 $i('talT').onchange=function(){rg=null;load(+this.value)};$i('talH').onchange=function(){rg=null;o.h=+this.value;load(1)};
 // يفتح على الموضع المعروض في الصفحة إن كانت تلاوته متاحة
 function here(){return window.talHere()}
 // used: لمس المستعمل النافذة، فلا يُنقل من موضعه. rg: الآيات المطلوبة من سورة مفتوحة وحدها
 // auto: تواصل التلاوة في الثمن التالي حتى نهاية السورة المفتوحة أو نهاية الحزب. cut: اختار المستعمل آية ينتهي عندها
-var used=false,rg=null,lastP='',auto=false,cut=false,PF={};
+var used=false,rg=null,lastP='',auto=false,cut=false,PF={},startOnOpen=false,startKey=null;
+function beginAt(){var si=-1;if(startKey)si=S.findIndex(function(st){return st.w.some(function(x){return x[0]===startKey[0]&&x[1]===startKey[1]})});startKey=null;startOnOpen=false;start(si>=lo&&si<=hi?si:lo)}
 function next(){if(cut)return null;var n=(o.h-1)*8+o.t;if(rg){var t=THT[n];if(!t||t[0]!==rg.s||t[1]>rg.a2)return null}else if(o.t===8)return null;var h=Math.floor(n/8)+1;return avail&&avail.indexOf(h)>=0?{h:h,t:n%8+1}:null}
 function onward(){var p=next();if(!p)return false;o.h=p.h;load(p.t);auto=true;return true}
 // أصوات الثمن، ويُحمَّل التالي قبل الوصول إليه فلا ينقطع الاستماع
@@ -2679,10 +2680,10 @@ function piece2(j,h,n){var p=j.F[n];return part(h,j.o+p[0],j.o+p[0]+p[1]).then(f
 ov.addEventListener('pointerdown',function(){used=true},true);
 function pick(){cut=false;var a=0,b=V.length-1;if(rg){var I=[];V.forEach(function(k,i){var x=k.split(':');if(+x[0]===rg.s&&+x[1]>=rg.a1&&+x[1]<=rg.a2)I.push(i)});if(I.length){a=I[0];b=I[I.length-1]}}range(a,b)}
 function openAt(p){var k=[p.h,p.t,p.r?p.r.s+':'+p.r.a1+'-'+p.r.a2:''].join();if(ready&&o.h===p.h&&o.t===p.t){if(k!==lastP){rg=p.r;pick();$i('talS').scrollTop=0}}else{rg=p.r;o.h=p.h;load(p.t)}lastP=k}
-$i('talKey').onclick=function(){if(typeof TS!=='undefined'&&TS.on)tsStop();var p=want=here();used=false;ov.classList.add('on');$i('talN').textContent='';if(!avail)msg('جارٍ التحميل…');find().then(function(L){if(!ov.classList.contains('on'))return;if(!L.length){msg('');$i('talN').textContent='التلقي: الاستماع إلى التلاوة برواية ورش، وقفة وقفة، مع التكرار. قريبًا إن شاء الله.';return}
+$i('talKey').onclick=function(){var fw=null,yy=$i('main').getBoundingClientRect().top,Ew=document.querySelectorAll('#t .w[data-w]');for(var xi=0;xi<Ew.length;xi++){if(Ew[xi].getBoundingClientRect().top>=yy-4){fw=Ew[xi];break}}startKey=fw?fw.dataset.w.split(':').slice(0,2).map(Number):null;startOnOpen=true;if(typeof TS!=='undefined'&&TS.on)tsStop();var p=want=here();used=false;ov.classList.add('on');$i('talN').textContent='';if(!avail)msg('جارٍ التحميل…');find().then(function(L){if(!ov.classList.contains('on'))return;if(!L.length){msg('');$i('talN').textContent='التلقي: الاستماع إلى التلاوة برواية ورش، وقفة وقفة، مع التكرار. قريبًا إن شاء الله.';return}
  var H=$i('talH');if(H.options.length!==L.length){H.textContent='';L.forEach(function(h){H.appendChild(new Option('الحزب '+h,h))})}
  var ok=p&&L.indexOf(p.h)>=0;want=p;note();
- if(ok)openAt(p);else if(!ready){if(L.indexOf(o.h)<0){o.h=L[0];o.t=1}rg=null;load(o.t)}}).catch(function(){msg('تعذّر التحميل. تحقق من الإنترنت، ثم أعد فتح النافذة.')})};
+ if(ok){openAt(p);if(!busy&&startOnOpen)beginAt()}else if(!ready){if(L.indexOf(o.h)<0){o.h=L[0];o.t=1}rg=null;load(o.t)}else startOnOpen=false}).catch(function(){msg('تعذّر التحميل. تحقق من الإنترنت، ثم أعد فتح النافذة.')})};
 ov.querySelector('.bkBtn').onclick=function(){stop();ov.classList.remove('on')};
 })()})();</script><style id="palSt">
 /* الوان اللوحة في النوافذ والجداول */
