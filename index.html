@@ -1393,7 +1393,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.vo=0;TS.got=0;TS.pz=0;TS.lock=0;TS.hp=TS.hc=[];if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 130)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 131)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
@@ -2151,7 +2151,7 @@ function suraName(s){var q=qd();return q&&q[s-1]?q[s-1][0]:''}
 function ayText(s,a){var q=qd();if(!q||!q[s-1])return '';var v=q[s-1][1][a-1];return Array.isArray(v)?v[0]:(v||'')}
 function fill(){sel.innerHTML='';KEYS.forEach(function(k){var m=/H(\d+)_T(\d+)/.exec(k),f=D[k][0],o=document.createElement('option');o.value=k;
 o.textContent='الحزب '+(+m[1])+' · الثمن '+(+m[2])+(f?' — '+suraName(f[0])+' '+f[1]:'');sel.appendChild(o)})}fill();
-var au=new Audio();au.preload='auto';
+var au=new Audio();au.preload='auto';au.playbackRate=0.85;au.preservesPitch=true;
 var key=null,idx=0,rep=0,running=false,mon=0,tmo=0,gapT0=0,gapLen=0;
 function list(){return D[key]||[]}
 function show(){var L=list(),v=L[idx];if(!v){txt.textContent='';return}
@@ -2256,7 +2256,7 @@ document.body.appendChild(ov);
 var $=function(i){return ov.querySelector('#'+i)};
 var sel=$('tlqCoSel'),stat=$('tlqCoStat'),bar=$('tlqCoBar').firstChild,play=$('tlqCoPlay');
 KEYS.forEach(function(k){var m=/H(\d+)_T(\d+)/.exec(k),o=document.createElement('option');o.value=k;o.textContent='الحزب '+(+m[1])+' · الثمن '+(+m[2]);sel.appendChild(o)});
-var au=new Audio();au.preload='auto';var key=KEYS[0],running=false;
+var au=new Audio();au.preload='auto';au.playbackRate=0.85;au.preservesPitch=true;var key=KEYS[0],running=false;
 function setStat(t){stat.textContent=t}
 function setPlay(on){running=on;play.textContent=on?'❚❚ توقّف':'▶ ابدأ'}
 function go(){var p=au.play();if(p&&p.catch)p.catch(function(){setPlay(false);setStat('اضغط «ابدأ» للتشغيل.')})}
@@ -2302,7 +2302,7 @@ ov.innerHTML='<div style="display:flex;align-items:center;gap:6px"><span id="hzT
 var pill=document.createElement('button');pill.id='hzPill';pill.textContent='استماع';pill.setAttribute('style','position:fixed;left:10px;bottom:10px;z-index:9300;display:none;border:1px solid #c9a24a;background:#8a1f1f;color:#fff;border-radius:999px;padding:8px 14px;font-size:14px');document.body.appendChild(pill);
 document.body.appendChild(ov);
 function g(i){return document.getElementById(i)}
-var U=[],au=new Audio(),cur=0,cnt=0,timer=0,playing=false;
+var U=[],au=new Audio(),cur=0,cnt=0,timer=0,playing=false;au.playbackRate=0.85;au.preservesPitch=true;
 function pad(n){return (n<10?'0':'')+n}
 function keysFor(){
  var per={thumn:1,rub:2,half:4,hizb:8}[S.kind],n=+S.n||0;
