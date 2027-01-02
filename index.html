@@ -1394,7 +1394,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.vo=0;TS.got=0;TS.pz=0;TS.lock=0;TS.hp=TS.hc=[];if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 141)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 142)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
@@ -2606,7 +2606,7 @@ setInterval(mark,300);mark()})();
 window.talHere=function(){try{var y=$i('main').getBoundingClientRect().top,E=document.querySelectorAll('#t .w[data-w]'),w=null,B=0;
 // آخر كلمة في أول سطر ظاهر كاملا: فإن بدأ الثمن في وسط السطر فهو المقصود
 for(var x=0;x<E.length;x++){var q=E[x].getBoundingClientRect();if(!q.height||q.top<y-4)continue;if(w&&Math.abs(q.bottom-B)>q.height*.5)break;w=E[x];B=q.bottom}w=w||E[E.length-1];if(!w)return null;
-var p=window.hlAya?(window.hlAya+':0').split(':'):w.dataset.w.split(':'),s=+p[0],a=Math.max(1,+p[1]),k=+p[2]||0,n=0;if(!drill&&S.kind==='thumn')n=S.n;else THT.forEach(function(t,i){if(t[0]<s||t[0]===s&&(t[1]<a||t[1]===a&&(t[2]||0)<=k))n=i});
+var p=w.dataset.w.split(':'),s=+p[0],a=Math.max(1,+p[1]),k=+p[2]||0,n=0;if(!drill&&S.kind==='thumn')n=S.n;else THT.forEach(function(t,i){if(t[0]<s||t[0]===s&&(t[1]<a||t[1]===a&&(t[2]||0)<=k))n=i});
 if(!drill&&S.kind==='hizb'){var pt=S.tn===S.n&&S.t1&&S.t2;n=Math.max(S.n*8+(pt?S.t1-1:0),Math.min(n,S.n*8+(pt?+S.t2:8)-1))}
 return{h:Math.floor(n/8)+1,t:n%8+1,r:!drill&&S.kind==='sura'?{s:S.n+1,a1:S.a1,a2:S.a2}:null}}catch(_){return null}};
 // ---- التلقي: التلاوة وقفة وقفة. ملف واحد لكل حزب (H60.bin) بجانب الصفحة: فهرس الوقفات ثم أصوات الأثمان، ويُحمَّل منه الثمن المطلوب وحده. وكل حزب يُرفع يظهر وحده ----
