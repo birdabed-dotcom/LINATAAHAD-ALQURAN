@@ -727,7 +727,7 @@ function qzType(t){if(t){const s=new Set(QZ.types);if(s.has(t)){if(s.size>1)s.de
   const ts=Object.keys(QTT).filter(x=>QZ.types.has(x));QZ.type=ts.length===1?ts[0]:'mix';
   document.querySelectorAll('#qzTabs button').forEach(b=>b.classList.toggle('on',QZ.types.has(b.dataset.t)));
   $('qzNote').innerHTML=ts.map(x=>'<span><b>'+QTT[x]+':</b> '+QSH[x]+'</span>').join('');
-  $('qzTitle').textContent=ts.length===1?({open:'بدايات السور',word:'اختبار المتشابهات',name:'أسماء الله الحسنى',head:'بدايات الأحزاب والأثمان',link:'الربط بين الآيات والسور',order:'ترتيب الآيات والسور والأحزاب والأثمان',locate:'أين ورد قول الله تعالى'})[ts[0]]:'اختبار الحفظ';ladDraw()}
+  $('qzTitle').textContent=ts.length===1?({open:'بدايات السور',word:'اختبار المتشابهات',name:'أسماء الله الحسنى',head:'بدايات الأحزاب والأثمان',link:'الربط بين الآيات والسور',order:'ترتيب الآيات والسور والأحزاب والأثمان',locate:'أين ورد قول الله تعالى'})[ts[0]]:'خليط من: '+ts.map(x=>QTT[x]).join(' + ');ladDraw()}
 document.querySelectorAll('#qzTabs button').forEach(b=>b.onclick=()=>qzType(b.dataset.t));
 // the quiz works on suras: one, several or all of them (the choice is remembered)
 const QSK='warsh-quiz-suras',HSK='warsh-quiz-hizb',QMK='warsh-quiz-mode';
@@ -1393,7 +1393,7 @@ if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!
 function tsStart(){TS.vo=0;TS.got=0;TS.pz=0;TS.lock=0;TS.hp=TS.hc=[];if(TS.p>=TS.ws.length)tsBuild();
   if(DIC){DIC.start({language:'ar'}).catch(e=>{const c=e&&e.code;if(c==='unavailable'){DIC=null;if(SR){tsStart();return}}toast(c==='not_granted'?'لم يُسمح باستعمال الميكروفون':c==='unavailable'?'التسميع الصوتي غير متاح هنا':'تعذّر بدء التسميع، أعد المحاولة')});return}
   if(!SR){toast(/iPhone|iPad/.test(navigator.userAgent)?'التسميع الصوتي غير متاح هنا. افتح الموقع في Safari، أو راجع بالضغط على الكلمات':'التسميع الصوتي يعمل في متصفح Chrome. راجع هنا بالضغط على الكلمات');return}
-  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 127)');tsVoc();
+  toast('اقرأ بصوتك، أو اضغط على الكلمات (نسخة التسميع 129)');tsVoc();
   TS.on=true;TS.fail=0;clearInterval(TS.dog);
   // the browser may fall silent without saying so: a session with no news for a while is replaced
   TS.dog=setInterval(()=>{if(TS.on&&!document.hidden&&Date.now()-TS.last>15000)tsListen()},2000);
